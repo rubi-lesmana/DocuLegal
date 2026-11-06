@@ -2,14 +2,17 @@
 <div class="container-scroller">
     <div class="container-fluid page-body-wrapper full-page-wrapper">
         <div class="content-wrapper d-flex align-items-center auth">
-            <div class="row flex-grow">
+            <div class="row w-100">
                 <div class="col-lg-4 mx-auto">
                     <div class="auth-form-light text-left p-5">
-                        <div class="brand-logo">
-                            <img src="{{ asset('purple/src/assets/images/logo/agt.png') }}" style="height: auto;">
+                        <div class="text-center">
+                            <div class="brand-logo mb-3">
+                                <img src="{{ asset('purple/src/assets/images/logo/arbe.png') }}"
+                                    style="height: auto; max-width: 150px; display: inline-block;" alt="logo">
+                            </div>
+                            <h3 class="text-gradient-primary">Sign In</h3>
+                            <h6 class="font-weight-light">Legal & License Information System</h6>
                         </div>
-                        <h4>Calculator Suggested GP</h4>
-                        <h6 class="font-weight-light">Sign in to continue.</h6>
                         <form class="pt-3" action="{{ route('login') }}" method="POST">
                             @csrf
                             <div class="form-group">
