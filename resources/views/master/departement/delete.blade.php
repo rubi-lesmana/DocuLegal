@@ -17,10 +17,17 @@
 
                         <div class="card">
                             <div class="card-body">
-                                <p>Are you sure want to delete <b>Departement {{ $departement->id_departement }} -
-                                        {{ $departement->name }}</button> ? </p>
-                                <button type="submit" class="btn btn-gradient-primary me-2">Delete</button>
-                                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+
+                                @if ($departement->employees_count > 0)
+                                    <p>Departement cannot be deleted because it is still used by employees.</p>
+                                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Close</button>
+                                @else
+                                    <p>Are you sure want to delete <b>Departement {{ $departement->id_departement }} -
+                                            {{ $departement->name }}</button> ? </p>
+                                    <button type="submit" class="btn btn-gradient-primary me-2">Delete</button>
+                                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                                @endif
+
                             </div>
                         </div>
                     </form>

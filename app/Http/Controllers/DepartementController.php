@@ -13,7 +13,7 @@ class DepartementController extends Controller
      */
     public function index()
     {
-        $data = Departement::all();
+        $data = Departement::withCount('employees')->get();
         return view('master.departement.index', compact('data'));
     }
 
@@ -55,6 +55,10 @@ class DepartementController extends Controller
     public function destroy(string $id)
     {
         $departement = Departement::findOrFail($id);
+        if ($departement->employees()->exists()) {
+            Alert::error('Failed', 'Departement cannot be deleted because it is still used by employees.');
+            return redirect()->route('departements.index');
+        }
         $departement->delete();
 
         Alert::success('Success', 'Departement deleted successfully.');

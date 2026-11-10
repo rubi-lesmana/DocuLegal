@@ -53,7 +53,7 @@
         </li>
 
         <li class="nav-item">
-            <a class="nav-link" href="#}">
+            <a class="nav-link" href="{{ route('employees.index') }}">
                 <span class="menu-title">Employee</span>
                 <i class="mdi mdi-account-box menu-icon"></i>
             </a>
