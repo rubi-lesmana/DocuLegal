@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Models\Document;
+use App\Models\DocumentHistory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -22,6 +24,16 @@ class User extends Authenticatable implements MustVerifyEmail
         'email',
         'password',
     ];
+
+    public function documents()
+    {
+        return $this->hasMany(Document::class, 'added_by', 'id');
+    }
+
+    public function documentHistories()
+    {
+        return $this->hasMany(DocumentHistory::class, 'changed_by', 'id');
+    }
 
     /**
      * The attributes that should be hidden for serialization.
@@ -45,4 +57,6 @@ class User extends Authenticatable implements MustVerifyEmail
             'password' => 'hashed',
         ];
     }
+
+
 }

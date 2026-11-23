@@ -1,0 +1,148 @@
+/* Wrap panjang teks deskripsi agar tidak overflow */
+.text-wrap {
+    word-break: break-word;
+    white-space: normal;
+}
+
+.rounded-input {
+    border-radius: 0.375rem !important;
+}
+
+/* Mengecilkan teks opsi di semua select large */
+.form-select-lg option {
+    font-size: 12px; /* Sesuaikan ukuran, misal: 14px / 0.875rem */
+}
+
+.badge-status {
+    white-space: normal !important; /* Membatalkan paksaan satu baris */
+    word-break: break-word; /* Memotong kata dengan aman jika terlalu panjang */
+}
+
+@media (max-width: 575.98px) {
+    /* 1. Hilangkan fungsi scroll bawaan Bootstrap agar tidak double scroll */
+    .table-responsive {
+        overflow-x: visible !important;
+    }
+
+    /* 2. Sembunyikan header asli table */
+    .table-responsive thead {
+        display: none;
+    }
+
+    /* 3. Ubah setiap baris biasa (bukan detail-row) menjadi Card modern */
+    .table-responsive tbody tr:not(.detail-row) {
+        display: flex;
+        flex-direction: column;
+        background: #ffffff;
+        border: 1px solid #e2e8f0; /* Warna border lebih segar & bersih */
+        border-radius: 10px;
+        margin-bottom: 16px;
+        padding: 14px; /* Sedikit diperlonggar agar lebih lega */
+        box-shadow:
+            0 4px 6px -1px rgba(0, 0, 0, 0.05),
+            0 2px 4px -1px rgba(0, 0, 0, 0.03); /* Shadow lebih smooth */
+    }
+
+    /* 4. Buat susunan teks atas-bawah yang smooth di dalam cell */
+    .table-responsive tbody tr:not(.detail-row) td {
+        display: flex;
+        flex-direction: column; /* Membuat Label di atas, Isi Data di bawah */
+        align-items: flex-start;
+        border: none;
+        padding: 6px 4px !important;
+        width: 100% !important;
+        color: #1a202c; /* Teks isi data dibuat Hitam Fresh (tidak murni #000 agar tetap modern) */
+        font-size: 0.95rem;
+    }
+
+    /* 5. UPDATE: Styling Label (data-label) Menjadi Lebih Hitam & Tegas */
+    .table-responsive tbody tr:not(.detail-row) td::before {
+        content: attr(data-label);
+        font-weight: 700; /* Diubah ke Bold kuat */
+        font-size: 0.75rem;
+        color: #2d3748; /* Menggunakan Slate-Dark yang jauh lebih hitam dan tajam dibanding abu-abu */
+        text-transform: uppercase;
+        letter-spacing: 0.8px; /* Sedikit renggang agar keterbacaannya tinggi */
+        margin-bottom: 4px; /* Jarak ke teks bawahnya */
+    }
+
+    /* 6. Modifikasi khusus untuk kolom Action */
+    .table-responsive tbody tr:not(.detail-row) td:last-child {
+        margin-top: 8px;
+        padding-top: 12px !important;
+        border-top: 1px dashed #e2e8f0; /* Pembatas putus-putus yang bersih */
+        flex-direction: row; /* Tombol aksi tetap berjejer ke samping */
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    /* 7. HANDLING DETAIL ROW (Sangat Aman & Tidak Rusak) */
+    .table-responsive tbody tr.detail-row {
+        display: block !important;
+        margin-top: -12px;
+        margin-bottom: 16px;
+        background: #f8fafc; /* Warna background detail lebih fresh (cool gray) */
+        border: 1px solid #e2e8f0;
+        border-top: none;
+        border-radius: 0 0 10px 10px;
+        padding: 12px 14px;
+    }
+
+    .table-responsive tbody tr.detail-row td {
+        display: block !important;
+        width: 100% !important;
+        padding: 0 !important;
+        border: none !important;
+        color: #334155;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .table-detail-responsive tr {
+        display: flex;
+        flex-direction: column;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid #e9ecef; /* Memberi batas halus antar baris */
+    }
+
+    .table-detail-responsive th,
+    .table-detail-responsive td {
+        display: block;
+        width: 100% !important;
+        padding: 0.15rem 0.5rem !important;
+    }
+
+    /* Membuat teks judul (th) sedikit lebih kecil dan redup agar estetik */
+    .table-detail-responsive th {
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #6c757d;
+    }
+
+    /* Membuat teks isi (td) menjadi ukuran normal */
+    .table-detail-responsive td {
+        font-size: 0.95rem;
+        margin-bottom: 0.25rem;
+    }
+
+    /* Menangani baris garis pembatas (<hr>) agar tidak berantakan di mobile */
+    .table-detail-responsive tr:has(hr) {
+        border-bottom: none;
+        padding: 0;
+    }
+    .table-detail-responsive tr:has(hr) td {
+        padding: 0 !important;
+    }
+}
+
+/* Opsional: Merapikan tampilan di layar desktop agar jarak th dan td proporsional */
+@media (min-width: 768px) {
+    .table-detail-responsive th {
+        width: 30%; /* Mengatur lebar kolom judul tetap rapi */
+        color: #495057;
+    }
+    .table-detail-responsive td {
+        width: 70%;
+    }
+}

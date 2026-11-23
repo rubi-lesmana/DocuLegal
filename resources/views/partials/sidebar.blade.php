@@ -18,7 +18,7 @@
         </li>
         {{-- USer COurse --}}
         <li class="nav-item">
-            <a class="nav-link" href="#">
+            <a class="nav-link" href="{{ route('documents.index') }}">
                 <span class="menu-title">Documents</span>
                 <i class="mdi mdi-folder menu-icon"></i>
             </a>

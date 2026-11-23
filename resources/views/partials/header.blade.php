@@ -15,13 +15,14 @@
     <link rel="stylesheet" href="{{ asset('purple/src/assets/vendors/select2/select2.min.css') }}">
     <link rel="stylesheet"
         href="{{ asset('purple/src/assets/vendors/select2-bootstrap-theme/select2-bootstrap.min.css') }}">
-
+    <link rel="stylesheet" href="{{ asset('css/style.css') }}">
     <!-- endinject -->
     <!-- Plugin css for this page -->
     <link rel="stylesheet" href="{{ asset('purple/src/assets/vendors/font-awesome/css/font-awesome.min.css') }}" />
     <link rel="stylesheet"
         href="{{ asset('purple/src/assets/vendors/bootstrap-datepicker/bootstrap-datepicker.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('purple/src/assets/vendors/datatables.net-bs4/dataTables.bootstrap4.css') }}">
+    <link rel="stylesheet"
+        href="{{ asset('purple/src/assets/vendors/datatables.net-bs4/dataTables.bootstrap4.css') }}">
     <!-- End plugin css for this page -->
     <!-- inject:css -->
     <!-- endinject -->
