@@ -74,7 +74,7 @@
         </li>
 
         <li class="nav-item">
-            <a class="nav-link" href="#}">
+            <a class="nav-link" href="{{ route('users.index') }}">
                 <span class="menu-title">User Management</span>
                 <i class="mdi mdi-account-multiple menu-icon"></i>
             </a>

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Document;
 use App\Models\Employee;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 
 class Departement extends Model
@@ -26,5 +27,10 @@ class Departement extends Model
     public function documents()
     {
         return $this->hasMany(Document::class, 'departement_id', 'id_departement');
+    }
+    
+    public function users()
+    {
+        return $this->hasMany(User::class, 'departement_id', 'id_departement');
     }
 }

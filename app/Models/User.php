@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Departement;
 use App\Models\Document;
 use App\Models\DocumentHistory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -23,11 +24,17 @@ class User extends Authenticatable implements MustVerifyEmail
         'name',
         'email',
         'password',
+        'departement_id',
     ];
 
     public function documents()
     {
         return $this->hasMany(Document::class, 'added_by', 'id');
+    }
+
+    public function departement()
+    {
+        return $this->belongsTo(Departement::class, 'departement_id', 'id_departement');
     }
 
     public function documentHistories()
