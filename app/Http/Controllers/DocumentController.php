@@ -6,6 +6,7 @@ use App\Http\Requests\DocumentRequest;
 use App\Models\Departement;
 use App\Models\Document;
 use App\Services\DocumentService;
+use Illuminate\Support\Facades\Auth;
 use RealRashid\SweetAlert\Facades\Alert;
 
 class DocumentController extends Controller
@@ -15,7 +16,10 @@ class DocumentController extends Controller
      */
     public function index()
     {
-        $data = Document::with('departement', 'addedBy', 'histories')->get();
+        // $data = Document::with('departement', 'addedBy', 'histories')->get();
+        $data = Document::with('departement', 'addedBy', 'histories')
+            ->visibleTo(Auth::user())
+            ->get();
         return view('document.index', compact('data'));
     }
 

@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Departement;
 use App\Models\DocumentHistory;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 class Document extends Model
@@ -22,6 +23,20 @@ class Document extends Model
         'copy_document',
         'added_by',
     ];
+
+    public function scopeVisibleTo(Builder $query, $user): Builder
+    {
+        if ($user->isAdmin()) {
+            return $query;
+        }
+
+        if (blank($user->departement_id)) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        return $query->where('departement_id', $user->departement_id);
+    }
+
 
     public function departement()
     {

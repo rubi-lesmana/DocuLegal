@@ -27,6 +27,11 @@ class User extends Authenticatable implements MustVerifyEmail
         'departement_id',
     ];
 
+    public function isAdmin(): bool
+    {
+        return strtolower((string) $this->role) === 'admin';
+    }
+
     public function documents()
     {
         return $this->hasMany(Document::class, 'added_by', 'id');

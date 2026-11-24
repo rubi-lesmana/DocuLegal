@@ -12,7 +12,7 @@
             <div class="card-body">
                 <div class="row mb-3">
                     <div class="col">
-                        <h4 class="card-title">List Data Departement</h4>
+                        <h4 class="card-title">List Data Document</h4>
                     </div>
                     <div class="col-auto">
                         <a type="button" class="btn btn-primary btn-sm" href="{{ route('documents.create') }}">
@@ -42,7 +42,7 @@
                         </div>
                     @endif
                     <div class="col-12 table-responsive">
-                        <table id="order-listing" class="table table-striped dt-responsive nowrap w-100">
+                        <table id="order-listing" class="table table-hover dt-responsive nowrap w-100">
                             <thead>
                                 <tr>
                                     <th>No #</th>
