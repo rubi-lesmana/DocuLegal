@@ -17,7 +17,7 @@
                             @csrf
                             <div class="form-group">
                                 <input type="email"
-                                    class="form-control form-control-lg  @error('email')
+                                    class="form-control rounded-input form-control-lg  @error('email')
                                      is-invalid @enderror"
                                     value="" name="email" placeholder="Email">
                                 @error('email')
@@ -26,7 +26,7 @@
                             </div>
                             <div class="form-group">
                                 <input type="password"
-                                    class="form-control form-control-lg  @error('password')
+                                    class="form-control rounded-input form-control-lg  @error('password')
                                      is-invalid @enderror"
                                     name="password" placeholder="Password">
                                 @error('password')
@@ -35,7 +35,7 @@
                             </div>
                             <div class="mt-3 d-grid gap-2">
                                 <button
-                                    class="btn btn-block btn-gradient-primary btn-lg font-weight-medium auth-form-btn"
+                                    class="btn btn-block btn-gradient-primary btn-lg rounded-input font-weight-medium auth-form-btn"
                                     type="submit">SIGN
                                     IN</button>
                             </div>

@@ -6,6 +6,7 @@ use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
 use App\Actions\Fortify\UpdateUserPassword;
 use App\Actions\Fortify\UpdateUserProfileInformation;
+use App\Models\Departement;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -53,7 +54,10 @@ class FortifyServiceProvider extends ServiceProvider
 
         // Register View
         Fortify::registerView(function () {
-            return view('auth.register');
+            // return view('auth.register');
+            return view('auth.register', [
+                'departements' => Departement::orderBy('name')->pluck('name', 'id_departement'),
+            ]);
         });
 
         // Verify Email View
