@@ -1,0 +1,5 @@
+---
+deployment:
+tasks:
+- export DEPLOYPATH=/home/arbt2398/legal
+- /bin/cp -r * $DEPLOYPATH
