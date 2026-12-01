@@ -44,7 +44,8 @@
                                     <label class="form-check-label text-muted">
                                         <input type="checkbox" class="form-check-input"> Keep me signed in </label>
                                 </div>
-                                <a href="#" class="auth-link text-primary">Forgot password?</a>
+                                <a href="{{ route('password.request') }}" class="auth-link text-primary">Forgot
+                                    password?</a>
                             </div>
                             <div class="text-center mt-4 font-weight-light"> Don't have an account? <a
                                     href="{{ route('register') }}" class="text-primary">Register</a>
