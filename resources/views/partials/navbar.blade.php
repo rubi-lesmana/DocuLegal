@@ -33,9 +33,9 @@
                     </div>
                 </a>
                 <div class="dropdown-menu navbar-dropdown" aria-labelledby="profileDropdown">
-                    {{-- <a class="dropdown-item" href="#">
-                        <i class="mdi mdi-cached me-2 text-success"></i> Activity Log </a>
-                    <div class="dropdown-divider"></div> --}}
+                    <a class="dropdown-item" href="{{ route('password.change') }}">
+                        <i class="mdi mdi-cached me-2 text-success"></i> Change Password</a>
+                    <div class="dropdown-divider"></div>
                     <a class="dropdown-item" href="{{ route('logout') }}" style="cursor: pointer"
                         onclick="event.preventDefault(); document.getElementById('logout-form').submit()">
                         <i class="mdi mdi-logout me-2 text-primary"></i> Signout </a>

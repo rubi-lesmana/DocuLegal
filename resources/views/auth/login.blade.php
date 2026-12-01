@@ -13,6 +13,11 @@
                             <h3 class="text-gradient-primary">Sign In</h3>
                             <h6 class="font-weight-light">Legal & License Information System</h6>
                         </div>
+                        @if (session('status'))
+                            <div class="alert alert-success text-center" role="alert">
+                                {{ session('status') }}
+                            </div>
+                        @endif
                         <form class="pt-3" action="{{ route('login') }}" method="POST">
                             @csrf
                             <div class="form-group">

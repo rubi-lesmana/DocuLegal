@@ -12,6 +12,8 @@ Route::get('/', function () {
 });
 
 Route::middleware('auth', 'verified')->group(function () {
+    Route::view('/change-password', 'auth.change-password')
+        ->name('password.change');
     Route::resource('/dashboard', DashboardController::class);
     Route::resource('/departements', DepartementController::class);
     Route::resource('/documents', DocumentController::class);
