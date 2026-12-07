@@ -4,6 +4,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DepartementController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\EmployeeController;
+use App\Http\Controllers\PublisherController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -18,5 +19,6 @@ Route::middleware('auth', 'verified')->group(function () {
     Route::resource('/departements', DepartementController::class);
     Route::resource('/documents', DocumentController::class);
     Route::resource('/employees', EmployeeController::class);
+    Route::resource('/publishers', PublisherController::class);
     Route::resource('/users', UserController::class);
 });

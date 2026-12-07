@@ -53,6 +53,13 @@
         </li>
 
         <li class="nav-item">
+            <a class="nav-link" href="{{ route('publishers.index') }}">
+                <span class="menu-title">Publisher</span>
+                <i class="mdi mdi-account-multiple-plus menu-icon"></i>
+            </a>
+        </li>
+
+        <li class="nav-item">
             <a class="nav-link" href="{{ route('employees.index') }}">
                 <span class="menu-title">Employee</span>
                 <i class="mdi mdi-account-box menu-icon"></i>
