@@ -16,27 +16,29 @@
             <div class="border-bottom mt-2">
             </div>
         </li>
-        {{-- USer COurse --}}
+        {{-- Documents --}}
         <li class="nav-item">
             <a class="nav-link" href="{{ route('documents.index') }}">
                 <span class="menu-title">Documents</span>
                 <i class="mdi mdi-folder menu-icon"></i>
             </a>
         </li>
+        {{-- Document Reminders Settings --}}
+        <li class="nav-item">
+            <a class="nav-link" href="{{ route('document-reminders.index') }}">
+                <span class="menu-title">Reminder</span>
+                <i class="mdi mdi-bell-ring menu-icon"></i>
+            </a>
+        </li>
 
-        {{-- management course --}}
+        {{-- management Document --}}
         <li class="nav-item  mt-3">
             <span class="menu-title text-secondary">Transaction</span>
             <div class="border-bottom mt-2">
             </div>
         </li>
-        {{-- USer COurse --}}
-        <li class="nav-item">
-            <a class="nav-link" href="#">
-                <span class="menu-title">Reminder</span>
-                <i class="mdi mdi-bell-ring menu-icon"></i>
-            </a>
-        </li>
+        {{-- USer Document --}}
+
 
         <li class="nav-item">
             <a class="nav-link" href="#">

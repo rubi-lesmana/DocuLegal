@@ -74,14 +74,14 @@
                                                 <i
                                                     class="mdi mdi-pencil-outline position-absolute top-50 start-50 translate-middle"></i>
                                             </a>
-                                            <span class="d-none">Delete</span>
+                                            {{-- <span class="d-none">Delete</span>
 
                                             <a type="button"
                                                 class="btn btn-gradient-danger btn-rounded btn-icon position-relative"
                                                 title="Delete">
                                                 <i
                                                     class="mdi mdi-delete-outline position-absolute top-50 start-50 translate-middle"></i>
-                                            </a>
+                                            </a> --}}
                                             <span class="d-none">Show</span>
 
                                             <a type="button" href="{{ route('documents.show', $document->id_document) }}"

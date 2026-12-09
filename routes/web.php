@@ -3,6 +3,7 @@
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DepartementController;
 use App\Http\Controllers\DocumentController;
+use App\Http\Controllers\DocumentReminderController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\PublisherController;
 use App\Http\Controllers\UserController;
@@ -18,6 +19,7 @@ Route::middleware('auth', 'verified')->group(function () {
     Route::resource('/dashboard', DashboardController::class);
     Route::resource('/departements', DepartementController::class);
     Route::resource('/documents', DocumentController::class);
+    Route::resource('/document-reminders', DocumentReminderController::class);
     Route::resource('/employees', EmployeeController::class);
     Route::resource('/publishers', PublisherController::class);
     Route::resource('/users', UserController::class);

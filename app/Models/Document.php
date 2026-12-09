@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Departement;
 use App\Models\DocumentHistory;
+use App\Models\DocumentReminder;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -35,6 +36,11 @@ class Document extends Model
         }
 
         return $query->where('departement_id', $user->departement_id);
+    }
+
+    public function reminders()
+    {
+        return $this->hasOne(DocumentReminder::class, 'document_id', 'id_document');
     }
 
 
