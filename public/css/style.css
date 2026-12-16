@@ -1,4 +1,35 @@
 /* Wrap panjang teks deskripsi agar tidak overflow */
+.timeline-item {
+    position: relative;
+    padding: 0 0 1.25rem 1.75rem;
+}
+.timeline-item::before {
+    content: "";
+    position: absolute;
+    left: 5px;
+    top: 18px;
+    bottom: 0;
+    width: 2px;
+    background: var(--bs-border-color);
+}
+.timeline-item.is-last::before {
+    display: none;
+}
+.timeline-dot {
+    position: absolute;
+    left: 0;
+    top: 5px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+}
+.btn-toggle::after {
+    content: "View Details";
+}
+.btn-toggle[aria-expanded="true"]::after {
+    content: "Hide Details";
+}
+
 .text-wrap {
     word-break: break-word;
     white-space: normal;

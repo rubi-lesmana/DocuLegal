@@ -3,6 +3,7 @@
     $(function () {
         $("#order-listing").DataTable({
             responsive: true,
+            autoWidth: false,
             aLengthMenu: [
                 [5, 10, 15, -1],
                 [5, 10, 15, "All"],

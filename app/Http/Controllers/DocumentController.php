@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\DocumentRequest;
 use App\Models\Departement;
 use App\Models\Document;
+use App\Models\Publisher;
 use App\Services\DocumentService;
 use Illuminate\Support\Facades\Auth;
 use RealRashid\SweetAlert\Facades\Alert;
@@ -16,10 +17,14 @@ class DocumentController extends Controller
      */
     public function index()
     {
-        // $data = Document::with('departement', 'addedBy', 'histories')->get();
-        $data = Document::with('departement', 'addedBy', 'histories')
+        $data = Document::with([
+                'departement', 'addedBy', 'reminders',
+                'currentPeriod.publisher',
+            ])
             ->visibleTo(Auth::user())
+            ->orderBy('name')
             ->get();
+
         return view('document.index', compact('data'));
     }
 
@@ -29,7 +34,11 @@ class DocumentController extends Controller
     public function create()
     {
         $departements = Departement::pluck('name', 'id_departement');
-        return view('document.create', compact('departements'));
+        $publishers = Publisher::where('is_active', true)->orderBy('name')->get();
+
+        // Terisi kembali jika validasi gagal, selain itu null
+        $selectedPublisher = $publishers->firstWhere('id_publisher', old('publisher_id'));
+        return view('document.create', compact('departements', 'publishers', 'selectedPublisher'));
     }
 
     /**
@@ -52,8 +61,14 @@ class DocumentController extends Controller
      */
     public function show(string $id)
     {
-        $document = Document::with('histories', 'departement', 'addedBy')->findOrFail($id);
-        return view('document.show', compact('document'));
+        $document = Document::with([
+            'departement', 'addedBy', 'reminders',
+            'currentPeriod.publisher', 'currentPeriod.attachments',
+            'periods' => fn ($q) => $q->with('publisher')->orderByDesc('issue_date'),
+        ])->findOrFail($id);
+
+        $attachments = $document->currentPeriod?->attachments ?? collect();
+        return view('document.show', compact('document', 'attachments'));
     }
 
     /**
@@ -61,10 +76,17 @@ class DocumentController extends Controller
      */
     public function edit(string $id)
     {
-        $document = Document::with('histories')->findOrFail($id);
-        $departements = Departement::pluck('name', 'id_departement');
+        $document   = Document::with(['currentPeriod.attachments'])->findOrFail($id);
+        $period     = $document->currentPeriod;
 
-        return view('document.update', compact('document', 'departements'));
+        $departements       = Departement::pluck('name', 'id_departement');
+        $publishers         = Publisher::where('is_active', true)->orderBy('name')->get();
+        $selectedPublisher  = Publisher::find(old('publisher_id', $period?->publisher_id));
+        $attachments = $period?->attachments ?? collect();
+
+        return view('document.update', compact(
+            'document', 'departements', 'publishers', 'selectedPublisher', 'attachments'
+        ));
     }
 
     /**
@@ -84,8 +106,13 @@ class DocumentController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(string $id, DocumentService $documentService)
     {
-        //
+        $document = Document::findOrFail($id);
+        $documentService->delete($document);
+
+        Alert::success('Success', 'Document deleted successfully.');
+
+        return redirect()->route('documents.index');
     }
 }

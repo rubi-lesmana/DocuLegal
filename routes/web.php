@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AttachmentController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DepartementController;
 use App\Http\Controllers\DocumentController;
@@ -20,6 +21,7 @@ Route::middleware('auth', 'verified')->group(function () {
     Route::resource('/departements', DepartementController::class);
     Route::resource('/documents', DocumentController::class);
     Route::resource('/document-reminders', DocumentReminderController::class);
+    Route::get('/attachments/{attachment}', [AttachmentController::class, 'show'])->name('attachments.show');
     Route::resource('/employees', EmployeeController::class);
     Route::resource('/publishers', PublisherController::class);
     Route::resource('/users', UserController::class);

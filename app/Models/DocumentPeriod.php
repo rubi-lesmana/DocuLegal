@@ -1,0 +1,92 @@
+<?php
+
+namespace App\Models;
+
+use App\Models\Attachment;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
+
+class DocumentPeriod extends Model
+{
+    protected $primaryKey = 'id_document_period';
+    public $incrementing = false;
+    protected $keyType = 'string';
+
+    protected $fillable = [
+        'document_id',
+        'publisher_id',
+        'certificate_no',
+        'issue_date',
+        'expiry_date',
+        'is_current',
+    ];
+
+    protected $casts = [
+        'issue_date' => 'date',
+        'expiry_date' => 'date',
+        'is_current' => 'boolean',
+    ];
+
+    protected static function booted(): void
+    {
+        // ID otomatis: DP-{4 angka terakhir id_document}-V{urutan berikutnya}
+        // Contoh: DOC0399 -> DP-0399-V1, lalu DP-0399-V2
+        static::creating(function (self $period) {
+            if ($period->getKey()) {
+                return;
+            }
+
+            // Kunci baris dokumen agar dua proses tidak mengambil urutan yang sama.
+            // Efektif jika pembuatan periode berada di dalam DB::transaction().
+            DB::table('documents')->where('id_document', $period->document_id)->lockForUpdate()->first();
+
+            $max = static::where('document_id', $period->document_id)
+                ->selectRaw("MAX(CAST(SUBSTRING_INDEX(id_document_period, '-V', -1) AS UNSIGNED)) AS n")
+                ->value('n');
+
+            $period->id_document_period = 'DP-' . substr($period->document_id, -4) . '-V' . (((int) $max) + 1);
+        });
+    }
+
+    public function document()
+    {
+        return $this->belongsTo(Document::class, 'document_id', 'id_document');
+    }
+
+    public function publisher()
+    {
+        return $this->belongsTo(Publisher::class, 'publisher_id', 'id_publisher');
+    }
+
+    public function attachments()
+    {
+        return $this->hasMany(Attachment::class, 'document_period_id', 'id_document_period');
+    }
+
+    public function getStatusAttribute(): string
+    {
+        if (! $this->expiry_date) {
+            return 'Lifetime';
+        }
+        if ($this->expiry_date->isPast()) {
+            return 'Expired';
+        }
+
+        return $this->expiry_date->diffInDays(today()) <= 90 ? 'Expiring soon' : 'Active';
+    }
+
+    public function getStatusBadgeAttribute(): string
+    {
+        return match ($this->status) {
+            'Active'        => 'bg-success',
+            'Expiring soon' => 'bg-warning text-dark',
+            'Expired'       => 'bg-danger',
+            default         => 'bg-info', // Lifetime
+        };
+    }
+
+    public function getExpiryTextAttribute(): string
+    {
+        return $this->expiry_date?->format('d-m-Y') ?? 'Lifetime';
+    }
+}

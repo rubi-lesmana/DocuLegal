@@ -42,14 +42,14 @@
                         </div>
                     @endif
                     <div class="col-12 table-responsive">
-                        <table id="order-listing" class="table table-hover dt-responsive nowrap w-100">
+                        <table id="order-listing" class="table table-hover">
                             <thead>
                                 <tr>
                                     <th>No #</th>
                                     <th>Document</th>
-                                    <th>Issuer</th>
+                                    <th>Publisher</th>
                                     <th>Certificate</th>
-                                    <th>Due Date</th>
+                                    <th>Expiry Date</th>
                                     <th>Reminder</th>
                                     <th>Department</th>
                                     <th>Action</th>
@@ -59,11 +59,14 @@
                                 @foreach ($data as $document)
                                     <tr>
                                         <td>{{ $loop->iteration }}</td>
-                                        <td class="text-wrap" data-label="Document">{{ $document->name }}</td>
-                                        <td>{{ $document->histories->issuer }}</td>
-                                        <td>{{ $document->histories->certificate_number }}</td>
-                                        <td>{{ $document->histories->due_date?->format('d-m-Y') }}</td>
-                                        <td>{{ $document->histories->reminder?->format('d-m-Y') }}</td>
+                                        <td class="text-wrap">{{ $document->name }}</td>
+                                        <td class="text-wrap">{{ $document->currentPeriod?->publisher->name ?? '-' }}</td>
+                                        <td class="text-wrap">{{ $document->currentPeriod?->certificate_no ?? '-' }}</td>
+                                        <td>{{ $document->currentPeriod?->expiry_date?->format('d-m-Y') }}</td>
+                                        <td data-order="{{ $document->reminder_date?->format('Y-m-d') }}">
+                                            {{ $document->reminder_date?->format('d-m-Y') ?? '-' }}
+                                            {{-- <br><small class="text-muted">{{ $document->reminder_status }}</small> --}}
+                                        </td>
                                         <td>{{ $document->departement->id_departement }}</td>
                                         <td>
                                             <span class="d-none">Edit</span>
@@ -74,14 +77,16 @@
                                                 <i
                                                     class="mdi mdi-pencil-outline position-absolute top-50 start-50 translate-middle"></i>
                                             </a>
-                                            {{-- <span class="d-none">Delete</span>
+                                            <span class="d-none">Delete</span>
 
                                             <a type="button"
                                                 class="btn btn-gradient-danger btn-rounded btn-icon position-relative"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#delete_document{{ $document->id_document }}"
                                                 title="Delete">
                                                 <i
                                                     class="mdi mdi-delete-outline position-absolute top-50 start-50 translate-middle"></i>
-                                            </a> --}}
+                                            </a>
                                             <span class="d-none">Show</span>
 
                                             <a type="button" href="{{ route('documents.show', $document->id_document) }}"
@@ -95,6 +100,10 @@
                                 @endforeach
                             </tbody>
                         </table>
+
+                        {{-- Modal --}}
+                        @include('document.delete')
+                        {{-- End Modal --}}
                     </div>
                 </div>
             </div>

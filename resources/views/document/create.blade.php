@@ -8,7 +8,7 @@
                 </span> Create Document
             </h3>
         </div>
-        <form action="{{ route('documents.store') }}" method="POST">
+        <form action="{{ route('documents.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
             @if ($errors->any())
                 <div class="alert alert-danger">
@@ -27,8 +27,8 @@
                             <div class="form-group">
                                 <label for="name" class="form-label">
                                     Document Name</label>
-                                <input type="text" class="form-control rounded-input" id="name" name="name"
-                                    placeholder="Enter Document Name" value="{{ old('name') }}" required>
+                                <textarea class="form-control rounded-input" id="name" name="name" placeholder="Enter Document Name"
+                                    value="{{ old('name') }}" required></textarea>
                                 @error('name')
                                     <div class="invalid-feedback">
                                         {{ $message }}
@@ -59,13 +59,13 @@
                                         <div class="d-flex align-items-center">
                                             <div class="form-check form-check-inline ps-0">
                                                 <input class="form-check-input ms-0 me-2" type="radio"
-                                                    name="original_document" id="vehicleYes" value="1">
-                                                <label class="form-check-label" for="vehicleYes">Yes</label>
+                                                    name="original_document" id="original_yes" value="1">
+                                                <label class="form-check-label" for="original_yes">Yes</label>
                                             </div>
                                             <div class="form-check form-check-inline ps-0">
                                                 <input class="form-check-input ms-0 me-2" type="radio"
-                                                    name="original_document" id="vehicleNo" value="0" checked>
-                                                <label class="form-check-label" for="vehicleNo">No</label>
+                                                    name="original_document" id="original_no" value="0" checked>
+                                                <label class="form-check-label" for="original_no">No</label>
                                             </div>
                                         </div>
                                     </div>
@@ -76,13 +76,13 @@
                                         <div class="d-flex align-items-center">
                                             <div class="form-check form-check-inline ps-0">
                                                 <input class="form-check-input ms-0 me-2" type="radio"
-                                                    name="copy_document" id="vehicleYes" value="1">
-                                                <label class="form-check-label" for="vehicleYes">Yes</label>
+                                                    name="copy_document" id="copy_yes" value="1">
+                                                <label class="form-check-label" for="copy_yes">Yes</label>
                                             </div>
                                             <div class="form-check form-check-inline ps-0">
                                                 <input class="form-check-input ms-0" type="radio" name="copy_document"
-                                                    id="vehicleNo" value="0" checked>
-                                                <label class="form-check-label" for="vehicleNo">No</label>
+                                                    id="copy_no" value="0" checked>
+                                                <label class="form-check-label" for="copy_no">No</label>
                                             </div>
                                         </div>
                                     </div>
@@ -96,13 +96,49 @@
                         <div class="card-body">
                             <div class="card-title mb-3">Document Details</div>
                             <div class="row">
+                                <div class="col-md-5">
+                                    <div class="form-group">
+                                        <label for="issue_date" class="form-label">Document Date</label>
+                                        <input type="date" class="form-control rounded-input" id="issue_date"
+                                            name="issue_date" placeholder="Document Date" value="{{ old('issue_date') }}">
+                                        @error('issue_date')
+                                            <div class="invalid-feedback">
+                                                {{ $message }}
+                                            </div>
+                                        @enderror
+                                    </div>
+                                </div>
                                 <div class="col-md-7">
                                     <div class="form-group">
-                                        <label for="issuer" class="form-label">Penerbit</label>
-                                        <input type="text" class="form-control rounded-input" id="issuer"
-                                            name="issuer" rows="4" placeholder="Penerbit"
-                                            value="{{ old('issuer') }}">
-                                        @error('issuer')
+                                        <label for="publisher_id" class="form-label">Publisher</label>
+                                        <div class="input-group mb-3">
+                                            <input type="text" class="form-control rounded-input" id="publisher_display"
+                                                value="{{ $selectedPublisher?->label }}" placeholder="Pilih publisher"
+                                                data-bs-toggle="modal" data-bs-target="#publisher" style="cursor: pointer;"
+                                                readonly>
+                                            <input type="hidden" id="publisher_id" name="publisher_id"
+                                                value="{{ $selectedPublisher?->id_publisher }}">
+                                            <span class="input-group-text" data-bs-toggle="modal"
+                                                data-bs-target="#publisher" style="cursor: pointer;">
+                                                <i class="icon-magnifier ms-1"></i>
+                                            </span>
+                                        </div>
+                                        @error('publisher_id')
+                                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                                        @enderror
+
+                                        @include('document.modal.publisher')
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-7">
+                                    <div class="form-group">
+                                        <label for="certificate_no" class="form-label">Certificate Number</label>
+                                        <textarea class="form-control rounded-input" id="certificate_no" name="certificate_no" rows="3"
+                                            placeholder="Certificate Number" value="{{ old('certificate_no') }}"></textarea>
+                                        @error('certificate_no')
                                             <div class="invalid-feedback">
                                                 {{ $message }}
                                             </div>
@@ -111,11 +147,10 @@
                                 </div>
                                 <div class="col-md-5">
                                     <div class="form-group">
-                                        <label for="document_date" class="form-label">Document Date</label>
-                                        <input type="date" class="form-control rounded-input" id="document_date"
-                                            name="document_date" placeholder="Document Date"
-                                            value="{{ old('document_date') }}">
-                                        @error('document_date')
+                                        <label for="expiry_date" class="form-label">Due Date</label>
+                                        <input type="date" class="form-control rounded-input" id="expiry_date"
+                                            name="expiry_date" placeholder="Due Date" value="{{ old('expiry_date') }}">
+                                        @error('expiry_date')
                                             <div class="invalid-feedback">
                                                 {{ $message }}
                                             </div>
@@ -123,81 +158,18 @@
                                     </div>
                                 </div>
                             </div>
-
                             <div class="form-group">
-                                <label for="certificate_number" class="form-label">Certificate Number</label>
-                                <input type="text" class="form-control rounded-input" id="certificate_number"
-                                    name="certificate_number" rows="4" placeholder="Certificate Number"
-                                    value="{{ old('certificate_number') }}">
-                                @error('certificate_number')
+                                <label for="attachment" class="form-label">Attachment <code>*Optional</code> </label>
+                                <input type="file" class="form-control rounded-input" id="attachment"
+                                    name="attachment">
+                                <small class="text-muted">Max file size: 2MB. Allowed file types: pdf, doc, docx, jpg,
+                                    png.</small>
+                                @error('attachment')
                                     <div class="invalid-feedback">
                                         {{ $message }}
                                     </div>
                                 @enderror
                             </div>
-
-                            <div class="row">
-                                <div class="col-md-5">
-                                    <div class="form-group">
-                                        <label for="validity_period" class="form-label">Masa Berlaku <code>*Ex : 1
-                                                Year</code> </label>
-                                        <input type="number" class="form-control rounded-input" id="validity_period"
-                                            name="validity_period" rows="4" placeholder="Masa Berlaku"
-                                            value="{{ old('validity_period') }}">
-                                        @error('validity_period')
-                                            <div class="invalid-feedback">
-                                                {{ $message }}
-                                            </div>
-                                        @enderror
-                                    </div>
-                                </div>
-                                <div class="col-md-7">
-                                    <div class="form-group">
-                                        <label for="validity_unit" class="form-label"></label>
-                                        <select name="validity_unit" id="validity_unit"
-                                            class="form-select select2 rounded-input">
-                                            <option value=""> -- Select --</option>
-                                            <option value="Day">Day</option>
-                                            <option value="Week">Week</option>
-                                            <option value="Month">Month</option>
-                                            <option value="Year">Year</option>
-                                        </select>
-                                        @error('validity_unit')
-                                            <div class="invalid-feedback">
-                                                {{ $message }}
-                                            </div>
-                                        @enderror
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label for="due_date" class="form-label">Due Date</label>
-                                        <input type="date" class="form-control rounded-input" id="due_date"
-                                            name="due_date" placeholder="Due Date" value="{{ old('due_date') }}">
-                                        @error('due_date')
-                                            <div class="invalid-feedback">
-                                                {{ $message }}
-                                            </div>
-                                        @enderror
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label for="reminder" class="form-label">Reminder</label>
-                                        <input type="date" class="form-control rounded-input" id="reminder"
-                                            name="reminder" placeholder="Reminder" value="{{ old('reminder') }}">
-                                        @error('reminder')
-                                            <div class="invalid-feedback">
-                                                {{ $message }}
-                                            </div>
-                                        @enderror
-                                    </div>
-                                </div>
-                            </div>
-
                             <button type="submit" class="btn btn-primary">Submit</button>
 
                         </div>
@@ -207,3 +179,14 @@
         </form>
     </div>
 @endsection
+@push('scripts')
+    <script>
+        $(document).on('click', '.select-publisher', function() {
+            const id = $(this).attr('data-id');
+            const name = $(this).attr('data-name');
+
+            $('#publisher_id').val(id);
+            $('#publisher_display').val(id + ' - ' + name);
+        });
+    </script>
+@endpush

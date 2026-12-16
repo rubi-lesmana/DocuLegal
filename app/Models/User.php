@@ -47,6 +47,11 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(DocumentHistory::class, 'changed_by', 'id');
     }
 
+    public function attachments()
+    {
+        return $this->hasMany(Attachment::class, 'uploaded_by', 'id');
+    }
+
     /**
      * The attributes that should be hidden for serialization.
      *

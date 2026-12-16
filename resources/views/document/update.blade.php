@@ -8,11 +8,9 @@
                 </span> Edit Document
             </h3>
         </div>
-
-        <form action="{{ route('documents.update', $document->id_document) }}" method="POST">
+        <form action="{{ route('documents.update', $document->id_document) }}" method="POST" enctype="multipart/form-data">
             @csrf
             @method('PUT')
-
             @if ($errors->any())
                 <div class="alert alert-danger">
                     <ul class="mb-0">
@@ -22,80 +20,78 @@
                     </ul>
                 </div>
             @endif
-
             <div class="row">
                 <div class="col-md-5 mb-3 mb-md-0">
                     <div class="card">
                         <div class="card-body">
                             <div class="card-title mb-3">Form Edit</div>
-
                             <div class="form-group">
                                 <label class="form-label">Document ID</label>
                                 <input type="text" class="form-control rounded-input"
-                                    value="{{ $document->id_document }}" disabled>
+                                    value="{{ $document->id_document }}" readonly>
                             </div>
-
                             <div class="form-group">
-                                <label for="name" class="form-label">Document Name</label>
-                                <input type="text" class="form-control rounded-input @error('name') is-invalid @enderror"
-                                    id="name" name="name" value="{{ old('name', $document->name) }}" required>
+                                <label for="name" class="form-label">
+                                    Document Name</label>
+                                <textarea class="form-control rounded-input" id="name" name="name" placeholder="Enter Document Name" required>{{ old('name', $document->name) }}</textarea>
                                 @error('name')
-                                    <div class="invalid-feedback">{{ $message }}</div>
+                                    <div class="invalid-feedback">
+                                        {{ $message }}
+                                    </div>
                                 @enderror
                             </div>
-
                             <div class="form-group">
                                 <label for="departement_id" class="form-label">Departement</label>
-                                <select
-                                    class="form-select rounded-input select2 @error('departement_id') is-invalid @enderror"
-                                    id="departement_id" name="departement_id">
+                                <select class="form-select rounded-input select2" id="departement_id" name="departement_id">
                                     <option value="">Select Departement</option>
                                     @foreach ($departements as $id => $name)
-                                        <option value="{{ $id }}" @selected(old('departement_id', $document->departement_id) == $id)>
+                                        <option value="{{ $id }}"
+                                            {{ old('departement_id', $document->departement_id) == $id ? 'selected' : '' }}>
                                             {{ $name }}
                                         </option>
                                     @endforeach
                                 </select>
                                 @error('departement_id')
-                                    <div class="invalid-feedback">{{ $message }}</div>
+                                    <div class="invalid-feedback">
+                                        {{ $message }}
+                                    </div>
                                 @enderror
                             </div>
-
                             <div class="row">
                                 <div class="col-md-6">
                                     <div class="form-group">
-                                        <label class="form-label">Original Document</label>
+                                        <label>Original Document</label>
                                         <div class="d-flex align-items-center">
                                             <div class="form-check form-check-inline ps-0">
                                                 <input class="form-check-input ms-0 me-2" type="radio"
-                                                    name="original_document" id="originalYes" value="1"
-                                                    @checked(old('original_document', (int) $document->original_document) == 1)>
-                                                <label class="form-check-label" for="originalYes">Yes</label>
+                                                    name="original_document" id="original_yes" value="1"
+                                                    @checked((int) old('original_document', $document->original_document) === 1)>
+                                                <label class="form-check-label" for="original_yes">Yes</label>
                                             </div>
                                             <div class="form-check form-check-inline ps-0">
                                                 <input class="form-check-input ms-0 me-2" type="radio"
-                                                    name="original_document" id="originalNo" value="0"
-                                                    @checked(old('original_document', (int) $document->original_document) == 0)>
-                                                <label class="form-check-label" for="originalNo">No</label>
+                                                    name="original_document" id="original_no" value="0"
+                                                    @checked((int) old('original_document', $document->original_document) === 0)>
+                                                <label class="form-check-label" for="original_no">No</label>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
                                 <div class="col-md-6">
                                     <div class="form-group">
-                                        <label class="form-label">Copy Document</label>
+                                        <label>Copy Document</label>
                                         <div class="d-flex align-items-center">
                                             <div class="form-check form-check-inline ps-0">
                                                 <input class="form-check-input ms-0 me-2" type="radio"
-                                                    name="copy_document" id="copyYes" value="1"
-                                                    @checked(old('copy_document', (int) $document->copy_document) == 1)>
-                                                <label class="form-check-label" for="copyYes">Yes</label>
+                                                    name="copy_document" id="copy_yes" value="1"
+                                                    @checked((int) old('copy_document', $document->copy_document) === 1)>
+                                                <label class="form-check-label" for="copy_yes">Yes</label>
                                             </div>
                                             <div class="form-check form-check-inline ps-0">
                                                 <input class="form-check-input ms-0 me-2" type="radio"
-                                                    name="copy_document" id="copyNo" value="0"
-                                                    @checked(old('copy_document', (int) $document->copy_document) == 0)>
-                                                <label class="form-check-label" for="copyNo">No</label>
+                                                    name="copy_document" id="copy_no" value="0"
+                                                    @checked((int) old('copy_document', $document->copy_document) === 0)>
+                                                <label class="form-check-label" for="copy_no">No</label>
                                             </div>
                                         </div>
                                     </div>
@@ -104,116 +100,127 @@
                         </div>
                     </div>
                 </div>
-
                 <div class="col-md-7">
                     <div class="card">
                         <div class="card-body">
                             <div class="card-title mb-3">Document Details</div>
 
+                            @if (!$document->currentPeriod)
+                                <div class="alert alert-warning">
+                                    Dokumen ini belum memiliki periode. Mengisi data di bawah akan membuat periode pertama.
+                                </div>
+                            @endif
+
+                            <div class="row">
+                                <div class="col-md-5">
+                                    <div class="form-group">
+                                        <label for="issue_date" class="form-label">Document Date</label>
+                                        <input type="date" class="form-control rounded-input" id="issue_date"
+                                            name="issue_date" placeholder="Document Date" required
+                                            value="{{ old('issue_date', $document->currentPeriod?->issue_date?->format('Y-m-d')) }}">
+                                        @error('issue_date')
+                                            <div class="invalid-feedback">
+                                                {{ $message }}
+                                            </div>
+                                        @enderror
+                                    </div>
+                                </div>
+                                <div class="col-md-7">
+                                    <div class="form-group">
+                                        <label for="publisher_id" class="form-label">Publisher</label>
+                                        <div class="input-group mb-3">
+                                            <input type="text" class="form-control rounded-input" id="publisher_display"
+                                                value="{{ $selectedPublisher?->label }}" placeholder="Pilih publisher"
+                                                data-bs-toggle="modal" data-bs-target="#publisher"
+                                                style="cursor: pointer;" readonly>
+                                            <input type="hidden" id="publisher_id" name="publisher_id"
+                                                value="{{ $selectedPublisher?->id_publisher }}">
+                                            <span class="input-group-text" data-bs-toggle="modal"
+                                                data-bs-target="#publisher" style="cursor: pointer;">
+                                                <i class="icon-magnifier ms-1"></i>
+                                            </span>
+                                        </div>
+                                        @error('publisher_id')
+                                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                                        @enderror
+
+                                        @include('document.modal.publisher')
+                                    </div>
+                                </div>
+                            </div>
+
                             <div class="row">
                                 <div class="col-md-7">
                                     <div class="form-group">
-                                        <label for="issuer" class="form-label">Penerbit</label>
-                                        <input type="text"
-                                            class="form-control rounded-input @error('issuer') is-invalid @enderror"
-                                            id="issuer" name="issuer"
-                                            value="{{ old('issuer', $document->histories->issuer) }}">
-                                        @error('issuer')
-                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        <label for="certificate_no" class="form-label">Certificate Number</label>
+                                        <textarea class="form-control rounded-input" id="certificate_no" name="certificate_no" rows="3"
+                                            placeholder="Certificate Number" required>{{ old('certificate_no', $document->currentPeriod?->certificate_no) }}</textarea>
+                                        @error('certificate_no')
+                                            <div class="invalid-feedback">
+                                                {{ $message }}
+                                            </div>
                                         @enderror
                                     </div>
                                 </div>
                                 <div class="col-md-5">
                                     <div class="form-group">
-                                        <label for="document_date" class="form-label">Document Date</label>
-                                        <input type="date"
-                                            class="form-control rounded-input @error('document_date') is-invalid @enderror"
-                                            id="document_date" name="document_date"
-                                            value="{{ old('document_date', $document->histories->document_date?->format('Y-m-d')) }}">
-                                        @error('document_date')
-                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        <label for="expiry_date" class="form-label">Due Date</label>
+                                        <input type="date" class="form-control rounded-input" id="expiry_date"
+                                            name="expiry_date" placeholder="Due Date"
+                                            value="{{ old('expiry_date', $document->currentPeriod?->expiry_date?->format('Y-m-d')) }}">
+                                        <small class="text-muted">Kosongkan jika berlaku selamanya.</small>
+                                        @error('expiry_date')
+                                            <div class="invalid-feedback">
+                                                {{ $message }}
+                                            </div>
                                         @enderror
                                     </div>
                                 </div>
                             </div>
 
                             <div class="form-group">
-                                <label for="certificate_number" class="form-label">Certificate Number</label>
-                                <input type="text"
-                                    class="form-control rounded-input @error('certificate_number') is-invalid @enderror"
-                                    id="certificate_number" name="certificate_number"
-                                    value="{{ old('certificate_number', $document->histories->certificate_number) }}">
-                                @error('certificate_number')
-                                    <div class="invalid-feedback">{{ $message }}</div>
+                                <label class="form-label">Current Attachments</label>
+                                <ul class="list-group list-group-flush mb-2">
+                                    @forelse ($attachments as $attachment)
+                                        <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                            <a href="{{ route('attachments.show', $attachment) }}" target="_blank"
+                                                rel="noopener">{{ $attachment->file_name }}</a>
+                                            <span class="d-flex align-items-center">
+                                                <span class="text-body-secondary me-3">{{ $attachment->size_text }}</span>
+                                                <label class="form-check-label text-danger mb-0">
+                                                    <input type="checkbox" class="form-check-input me-1"
+                                                        name="remove_attachments[]"
+                                                        value="{{ $attachment->id_attachment }}"
+                                                        @checked(in_array($attachment->id_attachment, old('remove_attachments', [])))>
+                                                    Hapus
+                                                </label>
+                                            </span>
+                                        </li>
+                                    @empty
+                                        <li class="list-group-item px-0 text-muted">No attachments.</li>
+                                    @endforelse
+                                </ul>
+                                @if ($attachments->isNotEmpty())
+                                    <small class="text-muted">Centang "Hapus", lalu klik Update untuk menghapus
+                                        lampiran.</small>
+                                @endif
+                            </div>
+
+                            <div class="form-group">
+                                <label for="attachment" class="form-label">Add Attachment <code>*Optional</code> </label>
+                                <input type="file" class="form-control rounded-input" id="attachment"
+                                    name="attachment">
+                                <small class="text-muted">Max file size: 2MB. Allowed file types: pdf, doc, docx, jpg,
+                                    png. File baru ditambahkan, tidak menggantikan lampiran yang ada.</small>
+                                @error('attachment')
+                                    <div class="invalid-feedback">
+                                        {{ $message }}
+                                    </div>
                                 @enderror
                             </div>
+                            <button type="submit" class="btn btn-primary">Update</button>
+                            <a href="{{ route('documents.index') }}" class="btn btn-light">Cancel</a>
 
-                            <div class="row">
-                                <div class="col-md-5">
-                                    <div class="form-group">
-                                        <label for="validity_period" class="form-label">Masa Berlaku</label>
-                                        <input type="number"
-                                            class="form-control rounded-input @error('validity_period') is-invalid @enderror"
-                                            id="validity_period" name="validity_period"
-                                            value="{{ old('validity_period', $document->histories->validity_period) }}">
-                                        @error('validity_period')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
-                                </div>
-                                <div class="col-md-7">
-                                    <div class="form-group">
-                                        <label for="validity_unit" class="form-label">Satuan</label>
-                                        <select name="validity_unit" id="validity_unit"
-                                            class="form-select select2 rounded-input @error('validity_unit') is-invalid @enderror">
-                                            <option value=""> -- Select --</option>
-                                            @foreach (['Day', 'Week', 'Month', 'Year'] as $unit)
-                                                <option value="{{ $unit }}" @selected(old('validity_unit', $document->histories->validity_unit) === $unit)>
-                                                    {{ $unit }}
-                                                </option>
-                                            @endforeach
-                                        </select>
-                                        @error('validity_unit')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label for="due_date" class="form-label">Due Date</label>
-                                        <input type="date"
-                                            class="form-control rounded-input @error('due_date') is-invalid @enderror"
-                                            id="due_date" name="due_date"
-                                            value="{{ old('due_date', $document->histories->due_date?->format('Y-m-d')) }}">
-                                        @error('due_date')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label for="reminder" class="form-label">Reminder</label>
-                                        <input type="date"
-                                            class="form-control rounded-input @error('reminder') is-invalid @enderror"
-                                            id="reminder" name="reminder"
-                                            value="{{ old('reminder', $document->histories->reminder?->format('Y-m-d')) }}">
-                                        @error('reminder')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="d-flex flex-column flex-sm-row justify-content-start gap-3 mt-2">
-                                <button type="submit" class="btn btn-primary">Submit</button>
-                                <a href="{{ route('documents.index') }}" class="btn btn-light">Cancel</a>
-                            </div>
-
-                            {{-- <button type="submit" class="btn btn-primary">Update</button>
-                            <a href="{{ route('documents.index') }}" class="btn btn-light">Cancel</a> --}}
                         </div>
                     </div>
                 </div>
@@ -221,3 +228,14 @@
         </form>
     </div>
 @endsection
+@push('scripts')
+    <script>
+        $(document).on('click', '.select-publisher', function() {
+            const id = $(this).attr('data-id');
+            const name = $(this).attr('data-name');
+
+            $('#publisher_id').val(id);
+            $('#publisher_display').val(id + ' - ' + name);
+        });
+    </script>
+@endpush

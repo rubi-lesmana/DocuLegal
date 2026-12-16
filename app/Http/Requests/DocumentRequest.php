@@ -22,20 +22,17 @@ class DocumentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            // Tabel Documents
-            'name' => ['required', 'string', 'max:255'],
-            'departement_id' => ['required', 'exists:departements,id_departement'],
+            'name'              => ['required', 'string', 'max:255'],
+            'departement_id'    => ['required', 'exists:departements,id_departement'],
             'original_document' => ['required', 'boolean'],
-            'copy_document' => ['required', 'boolean'],
-
-            // Tabel Document Histories
-            'issuer' => ['nullable', 'string', 'max:50'],
-            'certificate_number' => ['nullable', 'string', 'max:50'],
-            'document_date' => ['nullable', 'date'],
-            'validity_period' => ['nullable', 'integer'],
-            'validity_unit' => ['nullable', 'in:Day,Week,Month,Year'],
-            'due_date' => ['nullable', 'date'],
-            'reminder' => ['nullable', 'date'],
+            'copy_document'     => ['required', 'boolean'],
+            'publisher_id'      => ['required', 'exists:publishers,id_publisher'],
+            'certificate_no'    => ['required', 'string', 'max:50'],
+            'issue_date'        => ['required', 'date'],
+            'expiry_date'       => ['nullable', 'date', 'after_or_equal:issue_date'],
+            'attachment'        => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png', 'max:2048'],
+            'remove_attachments'   => ['nullable', 'array'],
+            'remove_attachments.*' => ['string'],
         ];
     }
 

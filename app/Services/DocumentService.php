@@ -3,8 +3,11 @@
 namespace app\Services;
 
 use App\Models\Document;
-use App\Models\DocumentHistory;
+use App\Models\DocumentPeriod;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Throwable;
 
 class DocumentService
 {
@@ -25,78 +28,168 @@ class DocumentService
 
     public function store(array $data, int $userId): Document
     {
-        return DB::transaction(function () use ($data, $userId) {
-            // 1. Tabel documents
-            $document = Document::create([
-                'id_document'       => $this->generateId(),
-                'name'              => $data['name'],
-                'departement_id'    => $data['departement_id'],
-                'original_document' => $data['original_document'],
-                'copy_document'     => $data['copy_document'],
-                'added_by'          => $userId,
-            ]);
+        $storedPath = null;
 
-            // 2. Tabel document_histories (riwayat pertama, line_no = 1)
-            $document->histories()->create([
-                'line_no'            => 1,
-                'transaction_date'   => now(),
-                'issuer'             => $data['issuer'] ?? null,
-                'certificate_number' => $data['certificate_number'] ?? null,
-                'document_date'      => $data['document_date'] ?? null,
-                'validity_period'    => $data['validity_period'] ?? null,
-                'validity_unit'      => $data['validity_unit'] ?? null,
-                'due_date'           => $data['due_date'] ?? null,
-                'reminder'           => $data['reminder'] ?? null,
-                'status'             => 0,
-                'changed_by'         => $userId,
-            ]);
+        try {
+            return DB::transaction(function () use ($data, $userId, &$storedPath) {
+                // 1. Tabel documents
+                $document = Document::create([
+                    'id_document'       => $this->generateId(),
+                    'name'              => $data['name'],
+                    'departement_id'    => $data['departement_id'],
+                    'original_document' => (bool) $data['original_document'],
+                    'copy_document'     => (bool) $data['copy_document'],
+                    'added_by'          => $userId,
+                ]);
 
-            return $document;
-        });
+                // 2. Tabel document_periods (periode pertama = periode aktif)
+                $period = DocumentPeriod::create([
+                    'document_id'    => $document->id_document,
+                    'publisher_id'   => $data['publisher_id'],
+                    'certificate_no' => trim($data['certificate_no']),
+                    'issue_date'     => $data['issue_date'],
+                    'expiry_date'    => $data['expiry_date'] ?? null,
+                    'is_current'     => true,
+                ]);
+
+                // 3. Tabel attachments (opsional)
+                $file = $data['attachment'] ?? null;
+
+                if ($file) {
+                    $storedPath = $file->store("attachments/{$document->id_document}", 'local');
+
+                    $period->attachments()->create([
+                        'file_name'   => $file->getClientOriginalName(),
+                        'file_path'   => $storedPath,
+                        'file_type'   => $file->getMimeType(),
+                        'file_size'   => $file->getSize(),
+                        'uploaded_by' => $userId,
+                    ]);
+                }
+
+                return $document;
+            });
+        } catch (Throwable $e) {
+            // Transaksi dibatalkan: hapus file yang terlanjur tersimpan
+            if ($storedPath) {
+                Storage::disk('local')->delete($storedPath);
+            }
+
+            throw $e;
+        }
     }
 
     public function update(Document $document, array $data, int $userId): Document
     {
-        return DB::transaction(function () use ($document, $data, $userId) {
-            // 1. Update tabel documents
-            $document->update([
-                'name'              => $data['name'],
-                'departement_id'    => $data['departement_id'],
-                'original_document' => $data['original_document'],
-                'copy_document'     => $data['copy_document'],
-            ]);
+        $storedPath = null;
+        $removedPaths = [];
 
-            // Baris data histories yang paling tertinggi
-            $history = DocumentHistory::where('document_id', $document->id_document)
-                ->orderByDesc('line_no')
-                ->lockForUpdate()
-                ->first();
-
-            $historyData = [
-                'issuer'             => $data['issuer'] ?? null,
-                'certificate_number' => $data['certificate_number'] ?? null,
-                'document_date'      => $data['document_date'] ?? null,
-                'validity_period'    => $data['validity_period'] ?? null,
-                'validity_unit'      => $data['validity_unit'] ?? null,
-                'due_date'           => $data['due_date'] ?? null,
-                'reminder'           => $data['reminder'] ?? null,
-                'changed_by'         => $userId,
-            ];
-
-            if ($history) {
-                // Timpa baris terbaru
-                $history->update($historyData);
-            } else {
-                // Fallback: dokumen belum punya riwayat sama sekali
-                DocumentHistory::create($historyData + [
-                    'document_id'      => $document->id_document,
-                    'line_no'          => 1,
-                    'transaction_date' => now(),
-                    'status'           => 0,
+        try {
+            $document = DB::transaction(function () use ($document, $data, $userId, &$storedPath, &$removedPaths) {
+                // 1. Tabel documents
+                $document->update([
+                    'name'              => $data['name'],
+                    'departement_id'    => $data['departement_id'],
+                    'original_document' => (bool) $data['original_document'],
+                    'copy_document'     => (bool) $data['copy_document'],
                 ]);
+
+                // 2. Tabel document_periods: koreksi data periode aktif
+                $periodData = [
+                    'publisher_id'   => $data['publisher_id'],
+                    'certificate_no' => trim($data['certificate_no']),
+                    'issue_date'     => $data['issue_date'],
+                    'expiry_date'    => $data['expiry_date'] ?? null,
+                ];
+
+                $period = $document->currentPeriod()->lockForUpdate()->first();
+
+                if ($period) {
+                    $period->update($periodData);
+                } else {
+                    // Dokumen belum punya periode sama sekali
+                    $period = DocumentPeriod::create($periodData + [
+                        'document_id' => $document->id_document,
+                        'is_current'  => true,
+                    ]);
+                }
+
+                // 3. Tabel attachments: hapus yang dicentang
+                $removedPaths = $this->removeAttachments($period, $data['remove_attachments'] ?? []);
+
+                // 4. Tabel attachments: tambah lampiran baru (opsional)
+                $file = $data['attachment'] ?? null;
+
+                if ($file) {
+                    $storedPath = $this->storeAttachment($period, $file, $userId);
+                }
+
+                return $document;
+            });
+        } catch (Throwable $e) {
+            if ($storedPath) {
+                Storage::disk('local')->delete($storedPath);
             }
 
-            return $document;
+            throw $e;
+        }
+
+        // File fisik dihapus setelah transaksi berhasil
+        Storage::disk('local')->delete($removedPaths);
+
+        return $document;
+    }
+
+    private function removeAttachments(DocumentPeriod $period, array $ids): array
+    {
+        if (! $ids) {
+            return [];
+        }
+
+        // Hanya lampiran milik periode ini yang bisa dihapus
+        $query = DB::table('attachments')
+            ->where('document_period_id', $period->id_document_period)
+            ->whereIn('id_attachment', $ids);
+
+        $paths = (clone $query)->pluck('file_path')->all();
+        $query->delete();
+
+        return $paths;
+    }
+
+    public function delete(Document $document): void
+    {
+        $paths = [];
+
+        DB::transaction(function () use ($document, &$paths) {
+            $periodIds = $document->periods()->pluck('id_document_period');
+
+            // Query builder: ikut menghapus lampiran yang sudah di-soft-delete
+            $attachments = DB::table('attachments')->whereIn('document_period_id', $periodIds);
+            $paths = (clone $attachments)->pluck('file_path')->all();
+            $attachments->delete();
+
+            $document->periods()->delete();
+            $document->reminders()->delete();
+            $document->delete(); // document_histories ikut terhapus lewat cascade
         });
+
+        // File fisik dihapus setelah transaksi berhasil
+        Storage::disk('local')->delete($paths);
+    }
+
+    private function storeAttachment(DocumentPeriod $period, UploadedFile $file, int $userId): string
+    {
+        $path = $file->store("attachments/{$period->document_id}", 'local');
+
+        $period->attachments()->create([
+            'file_name'   => $file->getClientOriginalName(),
+            'file_path'   => $path,
+            'file_type'   => $file->getMimeType(), // samakan dengan yang dipakai di store()
+            'file_size'   => $file->getSize(),
+            'uploaded_by' => $userId,
+        ]);
+
+        return $path;
     }
 }

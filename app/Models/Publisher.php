@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\DocumentPeriod;
 use Illuminate\Database\Eloquent\Model;
 
 class Publisher extends Model
@@ -27,5 +28,10 @@ class Publisher extends Model
         $next = $last ? ((int) substr($last, 3)) + 1 : 1;
 
         return 'PUB' . str_pad($next, 4, '0', STR_PAD_LEFT);
+    }
+
+    public function documentPeriods()
+    {
+        return $this->hasMany(DocumentPeriod::class, 'publisher_id', 'id_publisher');
     }
 }
