@@ -44,13 +44,13 @@
                     <div class="card">
                         <div class="card-body">
                             <div class="form-group">
-                                <label class="form-label">Mulai reminder (hari sebelum habis)</label>
+                                <label class="form-label">Start reminder <code>*days before expiry</code> </label>
                                 <input class="form-control rounded-input" type="number" name="reminder_start_days"
                                     min="1" max="730" value="{{ old('reminder_start_days', 60) }}" required>
                             </div>
 
                             <div class="form-group">
-                                <label class="form-label">Ulangi setiap (hari)</label>
+                                <label class="form-label">Repeat <code>*days</code></label>
                                 <input class="form-control rounded-input" type="number" name="reminder_interval_days"
                                     min="1" value="{{ old('reminder_interval_days', 1) }}" required>
                             </div>
@@ -58,7 +58,7 @@
                             <div class="mb-3">
                                 <label>
                                     <input type="checkbox" name="is_active" value="1" @checked(!session()->hasOldInput() || old('is_active'))>
-                                    Reminder aktif
+                                    Active Reminder
                                 </label>
                             </div>
                             <button type="submit" class="btn btn-gradient-primary me-2">Submit</button>

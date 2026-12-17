@@ -4,15 +4,15 @@
         <div class="page-header">
             <h3 class="page-title">
                 <span class="page-title-icon bg-gradient-primary text-white me-2">
-                    <i class="mdi mdi-bell-ring"></i>
-                </span> Document Reminder Setting
+                    <i class="mdi mdi-bell"></i>
+                </span> Document Notification Setting
             </h3>
         </div>
         <div class="card">
             <div class="card-body">
                 <div class="row mb-3">
                     <div class="col">
-                        <h4 class="card-title">List Data Document Reminder</h4>
+                        <h4 class="card-title">List Data Document Notification</h4>
                     </div>
                     <div class="col-auto">
                         <a type="button" class="btn btn-primary btn-sm" href="{{ route('document-reminders.create') }}">

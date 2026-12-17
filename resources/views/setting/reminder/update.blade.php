@@ -54,14 +54,14 @@
                     <div class="card">
                         <div class="card-body">
                             <div class="form-group">
-                                <label class="form-label">Mulai reminder (hari sebelum habis)</label>
+                                <label class="form-label">Start reminder <code>*days before expiry</code> </label>
                                 <input class="form-control rounded-input" type="number" name="reminder_start_days"
                                     min="1" max="730"
                                     value="{{ old('reminder_start_days', $reminder->reminder_start_days) }}" required>
                             </div>
 
                             <div class="form-group">
-                                <label class="form-label">Ulangi setiap (hari)</label>
+                                <label class="form-label">Repeat <code>*days</code></label>
                                 <input class="form-control rounded-input" type="number" name="reminder_interval_days"
                                     min="1"
                                     value="{{ old('reminder_interval_days', $reminder->reminder_interval_days) }}" required>
@@ -74,7 +74,7 @@
                                 </label>
                             </div>
 
-                            <button type="submit" class="btn btn-primary">Update</button>
+                            <button type="submit" class="btn btn-primary me-2">Update</button>
                             <a href="{{ route('document-reminders.index') }}" class="btn btn-light">Cancel</a>
                         </div>
                     </div>

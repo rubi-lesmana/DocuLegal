@@ -16,6 +16,7 @@
             <div class="border-bottom mt-2">
             </div>
         </li>
+
         {{-- Documents --}}
         <li class="nav-item">
             <a class="nav-link" href="{{ route('documents.index') }}">
@@ -23,13 +24,9 @@
                 <i class="mdi mdi-folder menu-icon"></i>
             </a>
         </li>
+
         {{-- Document Reminders Settings --}}
-        <li class="nav-item">
-            <a class="nav-link" href="{{ route('document-reminders.index') }}">
-                <span class="menu-title">Reminder</span>
-                <i class="mdi mdi-bell-ring menu-icon"></i>
-            </a>
-        </li>
+
 
         {{-- management Document --}}
         <li class="nav-item  mt-3">
@@ -37,13 +34,33 @@
             <div class="border-bottom mt-2">
             </div>
         </li>
-        {{-- USer Document --}}
+        {{-- User Document --}}
 
+        <li class="nav-item">
+            <a class="nav-link" href="#">
+                <span class="menu-title">Reminder</span>
+                <i class="mdi mdi-bell-ring menu-icon"></i>
+            </a>
+        </li>
 
         <li class="nav-item">
             <a class="nav-link" href="#">
                 <span class="menu-title">Process</span>
                 <i class="mdi mdi-recycle menu-icon"></i>
+            </a>
+        </li>
+
+        {{-- Master Data section --}}
+        <li class="nav-item  mt-3">
+            <span class="menu-title text-secondary">Setting</span>
+            <div class="border-bottom mt-2">
+            </div>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link" href="{{ route('document-reminders.index') }}">
+                <span class="menu-title">Notification</span>
+                <i class="mdi mdi-bell menu-icon"></i>
             </a>
         </li>
 
