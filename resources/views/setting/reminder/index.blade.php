@@ -15,7 +15,8 @@
                         <h4 class="card-title">List Data Document Notification</h4>
                     </div>
                     <div class="col-auto">
-                        <a type="button" class="btn btn-primary btn-sm" href="{{ route('document-reminders.create') }}">
+                        <a type="button" class="btn btn-primary btn-sm"
+                            href="{{ route('document-notifications.create') }}">
                             Add Data<i class=" mdi mdi-plus-box ms-1"></i>
                         </a>
                     </div>
@@ -67,7 +68,7 @@
                                         <td data-label="Actions">
                                             <span class="d-none">Edit</span>
 
-                                            <a href="{{ route('document-reminders.edit', $reminder->document_id) }}"
+                                            <a href="{{ route('document-notifications.edit', $reminder->document_id) }}"
                                                 type="button"
                                                 class="btn btn-gradient-success btn-rounded btn-icon position-relative"
                                                 title="Edit">

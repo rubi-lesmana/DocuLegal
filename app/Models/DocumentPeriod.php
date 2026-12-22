@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Attachment;
+use App\Models\Renewal;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
@@ -63,6 +64,11 @@ class DocumentPeriod extends Model
         return $this->hasMany(Attachment::class, 'document_period_id', 'id_document_period');
     }
 
+    public function renewals()
+    {
+        return $this->hasMany(Renewal::class, 'old_document_period_id', 'id_document_period');
+    }
+
     public function getStatusAttribute(): string
     {
         if (! $this->expiry_date) {
@@ -75,6 +81,12 @@ class DocumentPeriod extends Model
         return $this->expiry_date->diffInDays(today()) <= 90 ? 'Expiring soon' : 'Active';
     }
 
+    public function activeRenewal()
+    {
+        return $this->hasOne(Renewal::class, 'old_document_period_id', 'id_document_period')
+            ->whereIn('status', ['IN_PROGRESS', 'COMPLETED']);
+    }
+
     public function getStatusBadgeAttribute(): string
     {
         return match ($this->status) {
@@ -83,6 +95,17 @@ class DocumentPeriod extends Model
             'Expired'       => 'bg-danger',
             default         => 'bg-info', // Lifetime
         };
+    }
+
+    public function getDaysLeftTextAttribute(): string
+    {
+        if (! $this->expiry_date) {
+            return '-';
+        }
+
+        $days = (int) today()->diffInDays($this->expiry_date, false);
+
+        return $days >= 0 ? "{$days} days" : abs($days) . ' days overdue';
     }
 
     public function getExpiryTextAttribute(): string

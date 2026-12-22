@@ -66,7 +66,7 @@ class DocumentReminderController extends Controller
         ]);
 
         Alert::success('Success', 'Document Reminder has been created successfully.');
-        return redirect()->route('document-reminders.index');
+        return redirect()->route('document-notifications.index');
     }
 
     /**
@@ -98,7 +98,7 @@ class DocumentReminderController extends Controller
         $reminder->update($data); // document_id tidak ikut berubah
 
         Alert::success('Success', 'Document Reminder has been updated successfully.');
-        return redirect()->route('document-reminders.index');
+        return redirect()->route('document-notifications.index');
     }
 
     /**
@@ -110,6 +110,6 @@ class DocumentReminderController extends Controller
         $reminder->delete();
 
         Alert::success('Success', 'Document Reminder has been deleted successfully.');
-        return redirect()->route('document-reminders.index');
+        return redirect()->route('document-notifications.index');
     }
 }

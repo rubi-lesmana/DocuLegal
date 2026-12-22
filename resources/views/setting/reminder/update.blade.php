@@ -15,7 +15,7 @@
                 @endforeach
             </div>
         @endif
-        <form method="POST" action="{{ route('document-reminders.update', $reminder->document_id) }}">
+        <form method="POST" action="{{ route('document-notifications.update', $reminder->document_id) }}">
             @csrf
             @method('PUT')
             <div class="row">
@@ -74,8 +74,8 @@
                                 </label>
                             </div>
 
-                            <button type="submit" class="btn btn-primary me-2">Update</button>
-                            <a href="{{ route('document-reminders.index') }}" class="btn btn-light">Cancel</a>
+                            <button type="submit" class="btn btn-gradient-primary me-2">Update</button>
+                            <a href="{{ route('document-notifications.index') }}" class="btn btn-light">Cancel</a>
                         </div>
                     </div>
                 </div>

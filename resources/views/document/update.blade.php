@@ -218,7 +218,7 @@
                                     </div>
                                 @enderror
                             </div>
-                            <button type="submit" class="btn btn-primary">Update</button>
+                            <button type="submit" class="btn btn-gradient-primary me-2">Update</button>
                             <a href="{{ route('documents.index') }}" class="btn btn-light">Cancel</a>
 
                         </div>

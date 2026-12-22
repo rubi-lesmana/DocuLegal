@@ -26,7 +26,8 @@
                                             <td data-label="Department">{{ $document->departement?->id_departement }}
                                             </td>
                                             <td data-label="Action">
-                                                <button type="button" class="btn btn-primary btn-sm select-document"
+                                                <button type="button"
+                                                    class="btn btn-gradient-primary btn-sm btn-custom select-document"
                                                     data-id="{{ $document->id_document }}"
                                                     data-name="{{ $document->name }}" data-bs-dismiss="modal">
                                                     Select

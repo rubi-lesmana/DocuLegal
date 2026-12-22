@@ -170,7 +170,7 @@
                                     </div>
                                 @enderror
                             </div>
-                            <button type="submit" class="btn btn-primary">Submit</button>
+                            <button type="submit" class="btn btn-gradient-primary">Submit</button>
 
                         </div>
                     </div>

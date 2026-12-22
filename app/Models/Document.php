@@ -46,39 +46,52 @@ class Document extends Model
     }
 
     // Tanggal reminder mulai dikirim
+    public function scopeInReminderPeriod(Builder $query): Builder
+    {
+        $settings = (new DocumentReminder)->getTable();
+
+        return $query
+            ->whereHas('reminders', fn (Builder $r) => $r->where('is_active', true))
+            ->whereHas('currentPeriod', function (Builder $period) use ($settings) {
+                $period->whereNotNull('expiry_date')
+                    ->whereRaw(
+                        "DATEDIFF(document_periods.expiry_date, ?) <= (
+                            SELECT s.reminder_start_days FROM {$settings} s
+                            WHERE s.document_id = document_periods.document_id)",
+                        [today()->toDateString()]
+                    );
+            });
+    }
+
     public function getReminderDateAttribute(): ?Carbon
     {
         $expiry = $this->currentPeriod?->expiry_date;
 
-        if (! $expiry) {
-            return null; // berlaku selamanya atau belum ada periode
+        if (! $expiry || ! $this->reminder) {
+            return null;
         }
 
-        $days = $this->reminder?->reminder_start_days ?? 90;
+        return $expiry->copy()->subDays($this->reminder->reminder_start_days);
+    }
 
-        return $expiry->copy()->subDays($days);
+    public function getReminderStatusAttribute(): string
+    {
+        $date = $this->reminder_date;
+
+        if (! $date) {
+            return 'No Reminder';
+        }
+        if (! $this->reminder->is_active) {
+            return 'Nonaktif';
+        }
+
+        return $date->isFuture() ? 'Start ' . $date->format('d-m-Y') : 'In Progress';
     }
 
     public function getLabelAttribute(): string
     {
         return $this->id_publisher . ' - ' . $this->name;
     }
-
-    // Teks status reminder untuk tabel
-    public function getReminderStatusAttribute(): string
-    {
-        $date = $this->reminder_date;
-
-        if (! $date) {
-            return 'Tidak ada reminder';
-        }
-        if ($this->reminder && ! $this->reminder->is_active) {
-            return 'Nonaktif';
-        }
-
-        return $date->isFuture() ? 'Mulai ' . $date->format('d-m-Y') : 'Sedang berjalan';
-    }
-
 
     public function departement()
     {

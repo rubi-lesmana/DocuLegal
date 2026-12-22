@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Departement;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 class Employee extends Model
@@ -24,8 +25,18 @@ class Employee extends Model
         'is_active' => 'boolean',
     ];
 
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query->where('is_active', true);
+    }
+    
     public function departement()
     {
         return $this->belongsTo(Departement::class, 'departement_id', 'id_departement');
+    }
+
+    public function emailCcs()
+    {
+        return $this->hasMany(EmailCc::class, 'employee_id', 'id_employee');
     }
 }

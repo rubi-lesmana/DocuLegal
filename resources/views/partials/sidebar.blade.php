@@ -37,15 +37,15 @@
         {{-- User Document --}}
 
         <li class="nav-item">
-            <a class="nav-link" href="#">
+            <a class="nav-link" href="{{ route('reminders.index') }}">
                 <span class="menu-title">Reminder</span>
-                <i class="mdi mdi-bell-ring menu-icon"></i>
+                <i class="mdi mdi-clock-alert menu-icon"></i>
             </a>
         </li>
 
         <li class="nav-item">
-            <a class="nav-link" href="#">
-                <span class="menu-title">Process</span>
+            <a class="nav-link" href="{{ route('renewals.index') }}">
+                <span class="menu-title">Renewal</span>
                 <i class="mdi mdi-recycle menu-icon"></i>
             </a>
         </li>
@@ -58,9 +58,9 @@
         </li>
 
         <li class="nav-item">
-            <a class="nav-link" href="{{ route('document-reminders.index') }}">
+            <a class="nav-link" href="{{ route('document-notifications.index') }}">
                 <span class="menu-title">Notification</span>
-                <i class="mdi mdi-bell menu-icon"></i>
+                <i class="mdi mdi-bell-ring menu-icon"></i>
             </a>
         </li>
 

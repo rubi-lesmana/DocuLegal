@@ -8,7 +8,7 @@
                 </span> Create Document Reminder
             </h3>
         </div>
-        <form class="forms-sample" action="{{ route('document-reminders.store') }}" method="POST">
+        <form class="forms-sample" action="{{ route('document-notifications.store') }}" method="POST">
             @csrf
             <div class="row">
                 <div class="col-md-7 mb-3 mb-md-0">
@@ -62,7 +62,7 @@
                                 </label>
                             </div>
                             <button type="submit" class="btn btn-gradient-primary me-2">Submit</button>
-                            <a href="{{ route('document-reminders.index') }}" type="button"
+                            <a href="{{ route('document-notifications.index') }}" type="button"
                                 class="btn btn-light">Cancel</a>
                         </div>
                     </div>

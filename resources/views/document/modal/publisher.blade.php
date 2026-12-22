@@ -23,7 +23,8 @@
                                             <td data-label="Publisher ID">{{ $publisher->id_publisher }}</td>
                                             <td class="text-wrap" data-label="Name">{{ $publisher->name }}</td>
                                             <td data-label="Action">
-                                                <button type="button" class="btn btn-primary btn-sm select-publisher"
+                                                <button type="button"
+                                                    class="btn btn-gradient-primary btn-sm btn-custom select-publisher"
                                                     data-id="{{ $publisher->id_publisher }}"
                                                     data-name="{{ $publisher->name }}" data-bs-dismiss="modal">
                                                     Select

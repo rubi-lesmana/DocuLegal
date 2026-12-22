@@ -11,7 +11,7 @@
                 </div>
                 <div class="modal-body">
                     <form class="forms-sample"
-                        action="{{ route('document-reminders.destroy', $reminder->document_id) }}" method="POST">
+                        action="{{ route('document-notifications.destroy', $reminder->document_id) }}" method="POST">
                         @method('DELETE')
                         @csrf
 
