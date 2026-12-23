@@ -6,13 +6,10 @@ use App\Mail\RenewalCompletedMail;
 use App\Mail\RenewalStartedMail;
 use App\Models\Document;
 use App\Models\DocumentPeriod;
-use App\Models\EmailCc;
-use App\Models\Employee;
 use App\Models\Renewal;
+use App\Services\DocumentMailer;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Mail\Mailable;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Throwable;
@@ -44,34 +41,10 @@ class RenewalService
 
         // Email dikirim setelah commit, dan hanya untuk renewal yang baru dibuat
         if ($renewal->wasRecentlyCreated) {
-            $this->sendMail($document, new RenewalStartedMail($renewal));
+            app(DocumentMailer::class)->send($document, new RenewalStartedMail($renewal));
         }
 
         return $renewal;
-    }
-
-    private function sendMail(Document $document, Mailable $mail): void
-    {
-        $to = Employee::active()
-            ->where('departement_id', $document->departement_id)
-            ->pluck('email')->unique()->all();
-
-        if (empty($to)) {
-            return;
-        }
-
-        // CC global, tanpa orang yang sudah ada di To
-        $cc = array_values(array_diff(EmailCc::emails(), $to));
-
-        // Gagal kirim email tidak boleh membatalkan proses yang sudah tersimpan
-        try {
-            Mail::to($to)->cc($cc)->send($mail);
-        } catch (\Throwable $e) {
-            Log::error('Renewal email failed', [
-                'mail'  => $mail::class,
-                'error' => $e->getMessage(),
-            ]);
-        }
     }
 
     public function complete(Renewal $renewal, array $data, int $userId): DocumentPeriod
@@ -127,7 +100,7 @@ class RenewalService
 
         // Email dikirim setelah commit
         $renewal->refresh();
-        $this->sendMail($renewal->oldPeriod->document, new RenewalCompletedMail($renewal));
+        app(DocumentMailer::class)->send($renewal->oldPeriod->document, new RenewalCompletedMail($renewal));
 
         return $new;
     }
