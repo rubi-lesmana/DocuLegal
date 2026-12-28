@@ -20,7 +20,13 @@ class RenewalController extends Controller
     public function index(Request $request)
     {
         $status = $request->query('status');
-        $status = in_array($status, ['IN_PROGRESS', 'COMPLETED', 'CANCELLED'], true) ? $status : null;
+        $status = in_array($status, ['IN_PROGRESS', 'COMPLETED', 'CANCELED'], true) ? $status : null;
+
+        $statusLabel = [
+            'IN_PROGRESS' => 'In Progress',
+            'COMPLETED'   => 'Completed',
+            'CANCELED'    => 'Canceled',
+        ][$status] ?? 'All';
 
         $renewals = Renewal::with(['oldPeriod.document.departement', 'oldPeriod.publisher', 'newPeriod'])
             ->whereHas('oldPeriod.document', fn ($document) => $document->visibleTo(Auth::user()))
@@ -28,7 +34,7 @@ class RenewalController extends Controller
             ->latest()
             ->get();
 
-        return view('renewal.index', compact('renewals', 'status'));
+        return view('renewal.index', compact('renewals', 'status', 'statusLabel'));
     }
 
     /**
@@ -65,6 +71,23 @@ class RenewalController extends Controller
         $today = today()->toDateString();
 
         return view('renewal.show', compact('renewal', 'publishers', 'selectedPublisher', 'today'));
+    }
+
+    public function completeForm(Renewal $renewal)
+    {
+        if (! $renewal->is_open) {
+            Alert::warning('Warning', 'This renewal is already closed.');
+
+            return redirect()->route('renewals.list');
+        }
+
+        $renewal->load(['oldPeriod.document.departement', 'oldPeriod.publisher']);
+
+        $publishers        = Publisher::where('is_active', true)->orderBy('name')->get();
+        $selectedPublisher = Publisher::find(old('publisher_id', $renewal->oldPeriod->publisher_id));
+        $today             = today()->toDateString();
+
+        return view('renewal.complete', compact('renewal', 'publishers', 'selectedPublisher', 'today'));
     }
 
     public function complete(RenewalCompleteRequest $request, Renewal $renewal, RenewalService $renewalService)

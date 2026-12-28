@@ -11,17 +11,34 @@
 
         <div class="card">
             <div class="card-body">
-                <div class="mb-3">
-                    <a href="{{ route('renewals.index') }}"
-                        class="btn btn-sm {{ $status ? 'btn-outline-primary' : 'btn-primary' }}">All</a>
-                    <a href="{{ route('renewals.index', ['status' => 'IN_PROGRESS']) }}"
-                        class="btn btn-sm {{ $status === 'IN_PROGRESS' ? 'btn-primary' : 'btn-outline-primary' }}">In
-                        Progress</a>
-                    <a href="{{ route('renewals.index', ['status' => 'COMPLETED']) }}"
-                        class="btn btn-sm {{ $status === 'COMPLETED' ? 'btn-primary' : 'btn-outline-primary' }}">Completed</a>
-                    <a href="{{ route('renewals.index', ['status' => 'CANCELED']) }}"
-                        class="btn btn-sm {{ $status === 'CANCELED' ? 'btn-primary' : 'btn-outline-primary' }}">Cancelled</a>
+                <div class="row">
+                    <div class="col mb-3">
+                        <div class="card-title">
+                            List Data Renewal
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <div class="dropdown mb-3">
+                            <button class="btn btn-gradient-primary dropdown-toggle" type="button" id="renewalStatusFilter"
+                                data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <i class="mdi mdi-filter-variant"></i> Status: {{ $statusLabel }}
+                            </button>
+                            <div class="dropdown-menu" aria-labelledby="renewalStatusFilter">
+                                <h6 class="dropdown-header">Filter by Status</h6>
+                                <a class="dropdown-item {{ $status ? '' : 'active' }}"
+                                    href="{{ route('renewals.index') }}">All</a>
+                                <div class="dropdown-divider"></div>
+                                <a class="dropdown-item {{ $status === 'IN_PROGRESS' ? 'active' : '' }}"
+                                    href="{{ route('renewals.index', ['status' => 'IN_PROGRESS']) }}">In Progress</a>
+                                <a class="dropdown-item {{ $status === 'COMPLETED' ? 'active' : '' }}"
+                                    href="{{ route('renewals.index', ['status' => 'COMPLETED']) }}">Completed</a>
+                                <a class="dropdown-item {{ $status === 'CANCELED' ? 'active' : '' }}"
+                                    href="{{ route('renewals.index', ['status' => 'CANCELED']) }}">Canceled</a>
+                            </div>
+                        </div>
+                    </div>
                 </div>
+
 
                 <div class="table-responsive">
                     <table id="order-listing" class="table table-hover">
@@ -59,19 +76,23 @@
                                     <td>
                                         <span class="d-none">Completed Renewal</span>
 
-                                        <a href="#" type="button"
-                                            class="btn btn-gradient-success btn-rounded btn-icon position-relative"
-                                            title="Completed Renewal">
+                                        <a href="{{ route('renewals.complete.create', $renewal) }}"
+                                            class="btn btn-gradient-success btn-rounded btn-icon position-relative {{ $renewal->is_open ? '' : 'disabled' }}"
+                                            title="Completed Renewal"
+                                            @if (!$renewal->is_open) aria-disabled="true" tabindex="-1" @endif>
                                             <i class="mdi mdi-check position-absolute top-50 start-50 translate-middle"></i>
                                         </a>
 
                                         <span class="d-none">Cancel</span>
 
-                                        <a href="#" type="button"
+                                        <button type="button"
                                             class="btn btn-gradient-danger btn-rounded btn-icon position-relative"
-                                            title="Cancel Renewal">
+                                            data-bs-toggle="modal" data-bs-target="#cancel_renewal" title="Cancel Renewal"
+                                            data-action="{{ route('renewals.cancel', $renewal) }}"
+                                            data-document="{{ $renewal->oldPeriod->document->name }}"
+                                            @disabled(!$renewal->is_open)>
                                             <i class="mdi mdi-close position-absolute top-50 start-50 translate-middle"></i>
-                                        </a>
+                                        </button>
 
                                         <span class="d-none">Show Detail</span>
 
@@ -88,6 +109,7 @@
                             @endforeach
                         </tbody>
                     </table>
+                    @include('renewal.modal.canceled')
                 </div>
             </div>
         </div>

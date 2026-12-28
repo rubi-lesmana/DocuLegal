@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Mail\RenewalCanceledMail;
 use App\Mail\RenewalCompletedMail;
 use App\Mail\RenewalStartedMail;
 use App\Models\Document;
@@ -107,7 +108,7 @@ class RenewalService
 
     public function cancel(Renewal $renewal, ?string $notes): Renewal
     {
-        return DB::transaction(function () use ($renewal, $notes) {
+        $renewal = DB::transaction(function () use ($renewal, $notes) {
             $renewal = Renewal::lockForUpdate()->findOrFail($renewal->getKey());
             abort_unless($renewal->status === 'IN_PROGRESS', 422, 'This renewal is already closed.');
 
@@ -118,6 +119,11 @@ class RenewalService
 
             return $renewal;
         });
+
+        // Email dikirim setelah commit
+        app(DocumentMailer::class)->send($renewal->oldPeriod->document, new RenewalCanceledMail($renewal));
+
+        return $renewal;
     }
 
     private function storeAttachment(DocumentPeriod $period, UploadedFile $file, int $userId): string

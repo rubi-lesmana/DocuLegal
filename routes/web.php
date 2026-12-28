@@ -30,6 +30,7 @@ Route::middleware('auth', 'verified')->group(function () {
     Route::get('/renewals/list', [RenewalController::class, 'all'])->name('renewals.list');
     Route::post('/documents/{document}/renewals', [RenewalController::class, 'store'])->name('renewals.store');
     Route::get('/renewals/{renewal}', [RenewalController::class, 'show'])->name('renewals.show');
+    Route::get('/renewals/{renewal}/complete', [RenewalController::class, 'completeForm'])->name('renewals.complete.create');
     Route::post('/renewals/{renewal}/complete', [RenewalController::class, 'complete'])->name('renewals.complete');
     Route::post('/renewals/{renewal}/cancel', [RenewalController::class, 'cancel'])->name('renewals.cancel');
     Route::resource('/reminders', ReminderController::class);

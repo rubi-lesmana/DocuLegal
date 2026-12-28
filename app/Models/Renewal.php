@@ -43,7 +43,7 @@ class Renewal extends Model
         return match ($this->status) {
             'IN_PROGRESS'   => 'In Progress',
             'COMPLETED'     => 'Completed',
-            default         => 'Cancelled',
+            default         => 'Canceled',
         };
     }
 
