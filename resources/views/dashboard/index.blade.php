@@ -74,7 +74,7 @@
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             <h4 class="card-title mb-0">Needs Attention</h4>
-                            <a href="{{ route('renewals.index') }}" class="btn btn-sm btn-gradient-primary">Start
+                            <a href="{{ route('reminders.index') }}" class="btn btn-sm btn-gradient-primary">Start
                                 Renewal</a>
                         </div>
                         <small class="text-muted">Expired or in reminder period, no renewal started yet</small>
