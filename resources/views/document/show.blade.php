@@ -63,7 +63,8 @@
                 {{-- Lampiran --}}
                 <div class="card">
                     <div class="card-body">
-                        <div class="card-title">Attachments</div>
+                        <div class="card-title">More Information</div>
+                        <h6 class="text-body-secondary small fw-semibold mb-0">Attachments</h6>
                         <ul class="list-group list-group-flush">
                             @forelse ($attachments as $attachment)
                                 <li class="list-group-item d-flex justify-content-between align-items-center px-0">
@@ -80,6 +81,31 @@
                                 <li class="list-group-item px-0 text-muted">No attachments.</li>
                             @endforelse
                         </ul>
+
+                        <div>
+                            <h6 class="text-body-secondary small fw-semibold mb-2">Document Reminder Status
+                            </h6>
+
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge {{ $document->reminder_state_badge }}">
+                                    {{ $document->reminder_state }}
+                                </span>
+                            </div>
+
+                            @if ($document->reminders)
+                                <p class="text-body-secondary small mt-2 mb-0">
+                                    Starts <strong>{{ $document->reminders->reminder_start_days }}</strong> day(s) before
+                                    expiry,
+                                    repeats every <strong>{{ $document->reminders->reminder_interval_days }}</strong>
+                                    day(s).
+                                </p>
+                            @else
+                                <p class="text-body-secondary small mt-2 mb-0">
+                                    No reminder setting yet, so no email will be sent.
+                                </p>
+                            @endif
+                        </div>
+
                     </div>
                 </div>
             </div>

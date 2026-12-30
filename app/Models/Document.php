@@ -88,6 +88,29 @@ class Document extends Model
         return $date->isFuture() ? 'Start ' . $date->format('d-m-Y') : 'In Progress';
     }
 
+    // Active: pengaturan ada dan aktif | Inactive: ada tapi dinonaktifkan | Not yet: belum ada pengaturan
+    public function getReminderStateAttribute(): string
+    {
+        $reminder = $this->reminders;
+
+        return match (true) {
+            $reminder === null  => 'Not yet',
+            $reminder->is_active => 'Active',
+            default             => 'Inactive',
+        };
+    }
+
+    public function getReminderStateBadgeAttribute(): string
+    {
+        return match ($this->reminder_state) {
+            'Active'   => 'bg-success',
+            'Inactive' => 'bg-secondary',
+            default    => 'bg-warning text-dark',
+        };
+    }
+
+
+
     public function getLabelAttribute(): string
     {
         return $this->id_publisher . ' - ' . $this->name;
