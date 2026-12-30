@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Document;
 use App\Models\DocumentPeriod;
 use App\Models\DocumentReminder;
+// use App\Models\NotificationLog;
 use App\Models\Renewal;
 use App\Models\User;
 use Illuminate\Support\Carbon;
@@ -30,22 +31,22 @@ class DashboardService
 
         $expired  = (int) $docs->expired;
         $reminder = (int) $docs->reminder;
-        $active   = max($totalDocuments - $expired - $reminder, 0);
 
         return [
-            'cards'                 => $this->cards($totalDocuments, $departements, $reminder, $expired, $renewals),
-            'expiringChart'         => $this->expiringPerMonth($docIds, $today),
-            'departementChart'      => $this->statusPerDepartement($docIds, $settings, $t),
-            'needsAttention'        => $this->needsAttention($docIds, $settings, $t),
-            'renewalsInProgress'    => $this->renewalsInProgress($docIds),
-            // 'health'                => $user->role === 'admin' ? $this->health($user, $settings) : null, // sesuaikan nilai role admin
+            'cards'             => $this->cards($totalDocuments, $departements, $reminder, $expired, $renewals),
+            'expiringChart'     => $this->expiringPerMonth($docIds, $today),
+            'departementChart'  => $this->statusPerDepartement($docIds, $settings, $t),
+            'needsAttention'    => $this->needsAttention($docIds, $settings, $t),
+            'renewalsInProgress' => $this->renewalsInProgress($docIds),
+            'withoutReminder'   => $this->withoutReminder($user),
+            // 'health'            => $user->role === 'admin' ? $this->health($user, $settings) : null, // sesuaikan nilai role admin
         ];
     }
 
     private function documentStats($docIds, string $settings, string $t): object
     {
-        $expired  = '(p.expiry_date IS NOT NULL AND p.expiry_date < ?)';
-        $reminder = '(p.expiry_date IS NOT NULL AND p.expiry_date >= ? AND s.document_id IS NOT NULL AND DATEDIFF(p.expiry_date, ?) <= s.reminder_start_days)';
+        $expired  = '(p.expiry_date > \'1900-01-01\' AND p.expiry_date < ?)';
+        $reminder = '(p.expiry_date > \'1900-01-01\' AND p.expiry_date >= ? AND s.document_id IS NOT NULL AND DATEDIFF(p.expiry_date, ?) <= s.reminder_start_days)';
         $noOpen   = "NOT EXISTS (SELECT 1 FROM renewals r WHERE r.old_document_period_id = p.id_document_period AND r.status = 'IN_PROGRESS')";
 
         return DB::table('document_periods as p')
@@ -83,14 +84,14 @@ class DashboardService
         $pct = fn (int $n) => $total > 0 ? "{$n} from {$total} documents" : 'No documents';
 
         return [
-            ['color' => 'success', 'icon' => 'mdi-file-document-multiple', 'title' => 'Documents',
-                'subtitle' => 'All tracked documents', 'value' => $total, 'note' => "{$departements} departements"],
-            ['color' => 'warning', 'icon' => 'mdi-bell-ring', 'title' => 'Reminder',
-                'subtitle' => 'Approaching expiry date', 'value' => $reminder, 'note' => $pct($reminder)],
-            ['color' => 'info', 'icon' => 'mdi-progress-clock', 'title' => 'In Progress',
-                'subtitle' => 'Currently being processed', 'value' => (int) $renewals->in_progress, 'note' => 'Open renewals'],
+            ['color' => 'primary', 'icon' => 'mdi-folder', 'title' => 'Total Documents',
+                'subtitle' => 'All tracked documents', 'value' => $total, 'note' => "{$departements} departements", 'note_url' => null],
+            ['color' => 'success', 'icon' => 'mdi-bell-ring', 'title' => 'Reminder Period',
+                'subtitle' => 'In window, not yet expired', 'value' => $reminder, 'note' => $pct($reminder), 'note_url' => null],
+            ['color' => 'info', 'icon' => 'mdi-progress-clock', 'title' => 'Renewal In Progress',
+                'subtitle' => 'Currently being processed', 'value' => (int) $renewals->in_progress, 'note' => 'Open renewals', 'note_url' => null],
             ['color' => 'danger', 'icon' => 'mdi-alert-octagon', 'title' => 'Expired',
-                'subtitle' => 'Past expiry date', 'value' => $expired, 'note' => $pct($expired)],
+                'subtitle' => 'Past expiry date', 'value' => $expired, 'note' => $pct($expired), 'note_url' => null],
         ];
     }
 
@@ -181,7 +182,7 @@ class DashboardService
                     'url'         => route('documents.show', $period->document_id),
                     'id'          => $period->document_id,
                     'name'        => $period->document->name,
-                    'departement' => $period->document->departement?->id_departement ?? '-',
+                    'departement' => $period->document->departement?->name ?? '-',
                     'expiry'      => $period->expiry_text,
                     'days'        => $period->days_left_text,
                     'badge'       => $expired ? 'bg-danger' : 'bg-warning text-dark',
@@ -203,7 +204,7 @@ class DashboardService
                 'url'            => route('renewals.show', $renewal),
                 'name'           => $renewal->oldPeriod->document->name,
                 'id'             => $renewal->oldPeriod->document_id,
-                'departement'    => $renewal->oldPeriod->document->departement?->name ?? '-',
+                'departement'    => $renewal->oldPeriod->document->departement?->id_departement ?? '-',
                 'start'          => $renewal->date_start?->format('d-m-Y') ?? '-',
                 'estimated'      => $renewal->date_estimated?->format('d-m-Y') ?? '-',
                 'estimate_text'  => $renewal->estimate_text,
@@ -232,4 +233,37 @@ class DashboardService
     //         'without_employee' => $withoutEmployee,
     //     ];
     // }
+
+    /**
+     * Dokumen tanpa pengaturan reminder aktif: belum punya baris reminder, atau barisnya nonaktif.
+     * Dokumen ini tidak pernah dikirimi email.
+     */
+    private function withoutReminder(User $user): array
+    {
+        return Document::with(['departement', 'currentPeriod', 'reminders'])
+            ->visibleTo($user)
+            ->whereDoesntHave('reminders', fn ($q) => $q->where('is_active', true))
+            ->get()
+            ->sortBy(fn ($document) => $document->currentPeriod?->expiry_date?->timestamp ?? PHP_INT_MAX)
+            ->map(function ($document) {
+                $period  = $document->currentPeriod;
+                $expired = $period?->expiry_date?->lt(today());
+
+                return [
+                    'url'         => route('documents.show', $document->id_document),
+                    'id'          => $document->id_document,
+                    'name'        => $document->name,
+                    'departement' => $document->departement?->id_departement ?? '-',
+                    'certificate' => $period?->certificate_no ?? '-',
+                    'expiry'      => $period?->expiry_text ?? '-',
+                    'expiry_sort' => $period?->expiry_date?->format('Y-m-d') ?? '9999-12-31',
+                    'days'        => $period?->expiry_date ? $period->days_left_text : '-',
+                    'badge'       => $period?->status_badge ?? 'bg-secondary',
+                    'status'      => $expired ? 'Expired' : ($period?->status ?? '-'),
+                    'setting'     => $document->reminders ? 'Inactive' : 'Not set',
+                ];
+            })
+            ->values()
+            ->all();
+    }
 }

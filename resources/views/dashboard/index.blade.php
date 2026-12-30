@@ -4,7 +4,7 @@
         <div class="page-header">
             <h3 class="page-title">
                 <span class="page-title-icon bg-gradient-primary text-white me-2">
-                    <i class="mdi mdi-home"></i>
+                    <i class="icon-grid"></i>
                 </span> Dashboard
             </h3>
         </div>
@@ -69,45 +69,51 @@
 
         {{-- Tabel --}}
         <div class="row">
-            <div class="col-md-6 grid-margin stretch-card">
+            <div class="col-md-7 grid-margin stretch-card">
                 <div class="card">
                     <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <h4 class="card-title mb-0">Needs Attention</h4>
-                            <a href="{{ route('reminders.index') }}" class="btn btn-sm btn-gradient-primary">Start
-                                Renewal</a>
-                        </div>
-                        <small class="text-muted">Expired or in reminder period, no renewal started yet</small>
+                        <h4 class="card-title mb-1">Documents Without Reminder</h4>
+                        <small class="text-muted">
+                            No active reminder setting, so no email is ever sent for these documents.
+                            Sorted by the nearest expiry date.
+                        </small>
                         <div class="table-responsive mt-3">
                             <table id="order-listing" class="table table-hover">
                                 <thead>
                                     <tr>
+                                        <th>No #</th>
                                         <th>Document</th>
                                         <th>Dept</th>
                                         <th>Expiry</th>
                                         <th>Status</th>
+                                        {{-- <th>Action</th> --}}
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @forelse ($needsAttention as $row)
+                                    @foreach ($withoutReminder as $document)
                                         <tr>
+                                            <td>{{ $loop->iteration }}</td>
                                             <td class="text-wrap">
-                                                <a href="{{ $row['url'] }}"
-                                                    class="text-decoration-none">{{ $row['name'] }}</a>
-                                                <small class="text-muted d-block">{{ $row['id'] }}</small>
+                                                {{ $document['name'] }}
+                                                <small class="text-muted d-block">{{ $document['id'] }}</small>
                                             </td>
-                                            <td>{{ $row['departement'] }}</td>
-                                            <td>
-                                                {{ $row['expiry'] }}
-                                                <small class="text-muted d-block">{{ $row['days'] }}</small>
+                                            <td>{{ $document['departement'] }}</td>
+                                            <td data-order="{{ $document['expiry_sort'] }}">
+                                                {{ $document['expiry'] }}
                                             </td>
-                                            <td><span class="badge {{ $row['badge'] }}">{{ $row['label'] }}</span></td>
+                                            <td><span
+                                                    class="badge {{ $document['badge'] }}">{{ $document['status'] }}</span>
+                                            </td>
+                                            {{-- <td>
+                                                <a href="{{ $document['url'] }}"
+                                                    class="btn btn-gradient-info btn-rounded btn-icon position-relative"
+                                                    title="Show Detail">
+                                                    <i
+                                                        class="mdi mdi-eye position-absolute top-50 start-50 translate-middle"></i>
+                                                </a>
+                                            </td> --}}
                                         </tr>
-                                    @empty
-                                        <tr>
-                                            <td colspan="4" class="text-center text-muted">Nothing needs attention.</td>
-                                        </tr>
-                                    @endforelse
+                                    @endforeach
                                 </tbody>
                             </table>
                         </div>
@@ -115,7 +121,7 @@
                 </div>
             </div>
 
-            <div class="col-md-6 grid-margin stretch-card">
+            <div class="col-md-5">
                 <div class="card">
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-center mb-2">
@@ -164,6 +170,64 @@
                 </div>
             </div>
         </div>
+
+        {{-- Dokumen tanpa pengaturan reminder aktif --}}
+        {{-- <div class="row">
+            <div class="card">
+                <div class="card-body">
+                    <h4 class="card-title mb-1">Documents Without Reminder</h4>
+                    <small class="text-muted">
+                        No active reminder setting, so no email is ever sent for these documents.
+                        Sorted by the nearest expiry date.
+                    </small>
+
+                    <div class="col-12 table-responsive mt-3">
+                        <table id="order-listing" class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>No #</th>
+                                    <th>Document</th>
+                                    <th>Dept</th>
+                                    <th>Certificate</th>
+                                    <th>Expiry</th>
+                                    <th>Status</th>
+                                    <th>Reminder</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($withoutReminder as $document)
+                                    <tr>
+                                        <td>{{ $loop->iteration }}</td>
+                                        <td class="text-wrap">
+                                            {{ $document['name'] }}
+                                            <small class="text-muted d-block">{{ $document['id'] }}</small>
+                                        </td>
+                                        <td>{{ $document['departement'] }}</td>
+                                        <td class="text-wrap">{{ $document['certificate'] }}</td>
+                                        <td data-order="{{ $document['expiry_sort'] }}">
+                                            {{ $document['expiry'] }}
+                                            <small class="text-muted d-block">{{ $document['days'] }}</small>
+                                        </td>
+                                        <td><span class="badge {{ $document['badge'] }}">{{ $document['status'] }}</span>
+                                        </td>
+                                        <td>{{ $document['setting'] }}</td>
+                                        <td>
+                                            <a href="{{ $document['url'] }}"
+                                                class="btn btn-gradient-info btn-rounded btn-icon position-relative"
+                                                title="Show Detail">
+                                                <i
+                                                    class="mdi mdi-eye position-absolute top-50 start-50 translate-middle"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div> --}}
     </div>
 @endsection
 
