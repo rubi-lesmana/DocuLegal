@@ -5,6 +5,7 @@ namespace App\Providers;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -46,6 +47,9 @@ class AppServiceProvider extends ServiceProvider
                     'url'  => $url,
                 ]);
         });
+
+        // Hak Akses
+        Gate::define('admin', fn ($user) => $user->role === 'admin');
     }
 
 }
