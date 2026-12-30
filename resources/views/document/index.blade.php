@@ -15,6 +15,18 @@
                         <h4 class="card-title">List Data Document</h4>
                     </div>
                     <div class="col-auto">
+                        <form method="GET" action="{{ route('documents.index') }}">
+                            <select name="departement" class="form-select form-select-sm" onchange="this.form.submit()">
+                                <option value="">All Departements</option>
+                                @foreach ($departements as $departement)
+                                    <option value="{{ $departement->getKey() }}" @selected((string) $departementId === (string) $departement->getKey())>
+                                        {{ $departement->id_departement }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </form>
+                    </div>
+                    <div class="col-auto">
                         <a type="button" class="btn btn-primary btn-sm" href="{{ route('documents.create') }}">
                             Add Data<i class=" mdi mdi-plus-box ms-1"></i>
                         </a>
@@ -62,7 +74,8 @@
                                         <td class="text-wrap">{{ $document->name }}</td>
                                         <td class="text-wrap">{{ $document->currentPeriod?->publisher->name ?? '-' }}</td>
                                         <td class="text-wrap">{{ $document->currentPeriod?->certificate_no ?? '-' }}</td>
-                                        <td>{{ $document->currentPeriod?->expiry_date?->format('d-m-Y') }}</td>
+                                        {{-- <td>{{ $document->currentPeriod?->expiry_date?->format('d-m-Y') }}</td> --}}
+                                        <td>{{ $document->currentPeriod?->expiry_label }}</td>
                                         <td data-order="{{ $document->reminder_date?->format('Y-m-d') }}">
                                             {{ $document->reminder_date?->format('d-m-Y') ?? '-' }}
                                             {{-- <br><small class="text-muted">{{ $document->reminder_status }}</small> --}}

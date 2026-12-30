@@ -7,6 +7,7 @@ use App\Models\Departement;
 use App\Models\Document;
 use App\Models\Publisher;
 use App\Services\DocumentService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use RealRashid\SweetAlert\Facades\Alert;
 
@@ -15,17 +16,25 @@ class DocumentController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
+        $departementId = $request->query('departement');
+
         $data = Document::with([
                 'departement', 'addedBy', 'reminders',
                 'currentPeriod.publisher',
             ])
             ->visibleTo(Auth::user())
+            ->when($departementId, fn ($q) => $q->whereHas(
+                'departement',
+                fn ($d) => $d->whereKey($departementId)
+            ))
             ->orderBy('name')
             ->get();
 
-        return view('document.index', compact('data'));
+        $departements = Departement::orderBy('name')->get();
+
+        return view('document.index', compact('data', 'departements', 'departementId'));
     }
 
     /**

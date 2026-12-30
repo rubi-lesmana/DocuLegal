@@ -69,17 +69,33 @@ class DocumentPeriod extends Model
         return $this->hasMany(Renewal::class, 'old_document_period_id', 'id_document_period');
     }
 
-    public function getStatusAttribute(): string
-    {
-        if (! $this->expiry_date) {
-            return 'Lifetime';
-        }
-        if ($this->expiry_date->isPast()) {
-            return 'Expired';
-        }
+   // NULL atau 0000-00-00 = lifetime
+public function getIsLifetimeAttribute(): bool
+{
+    $raw = $this->getRawOriginal('expiry_date');
 
-        return $this->expiry_date->diffInDays(today()) <= 90 ? 'Expiring soon' : 'Active';
+    return ! $raw || $raw < '1900-01-01';
+}
+
+public function getStatusAttribute(): string
+{
+    if ($this->is_lifetime) {
+        return 'Lifetime';
     }
+
+    if ($this->expiry_date->isPast()) {
+        return 'Expired';
+    }
+
+    return today()->diffInDays($this->expiry_date) <= 90 ? 'Expiring soon' : 'Active';
+}
+
+public function getExpiryLabelAttribute(): string
+{
+    return $this->is_lifetime
+        ? 'Lifetime'
+        : $this->expiry_date->format('d-m-Y');
+}
 
     public function activeRenewal()
     {
