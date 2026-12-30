@@ -71,7 +71,10 @@
                                 @foreach ($data as $document)
                                     <tr>
                                         <td>{{ $loop->iteration }}</td>
-                                        <td class="text-wrap">{{ $document->name }}</td>
+                                        <td class="text-wrap">{{ $document->name }} <br>
+                                            <small
+                                                class="fw-semibold text-secondary">{{ '(' . $document->id_document . ')' }}</small>
+                                        </td>
                                         <td class="text-wrap">{{ $document->currentPeriod?->publisher->name ?? '-' }}</td>
                                         <td class="text-wrap">{{ $document->currentPeriod?->certificate_no ?? '-' }}</td>
                                         {{-- <td>{{ $document->currentPeriod?->expiry_date?->format('d-m-Y') }}</td> --}}

@@ -124,8 +124,8 @@ class DashboardService
 
     private function statusPerDepartement($docIds, string $settings, string $t): array
     {
-        $expired  = '(p.expiry_date IS NOT NULL AND p.expiry_date < ?)';
-        $reminder = '(p.expiry_date IS NOT NULL AND p.expiry_date >= ? AND s.document_id IS NOT NULL AND DATEDIFF(p.expiry_date, ?) <= s.reminder_start_days)';
+        $expired  = '(p.expiry_date > \'1900-01-01\' AND p.expiry_date < ?)';
+        $reminder = '(p.expiry_date > \'1900-01-01\' AND p.expiry_date >= ? AND s.document_id IS NOT NULL AND DATEDIFF(p.expiry_date, ?) <= s.reminder_start_days)';
 
         $rows = DB::table('document_periods as p')
             ->join('documents as d', 'd.id_document', '=', 'p.document_id')

@@ -30,6 +30,11 @@ class Publisher extends Model
         return 'PUB' . str_pad($next, 4, '0', STR_PAD_LEFT);
     }
 
+    public function getLabelAttribute(): string
+    {
+        return "{$this->id_publisher} - {$this->name}";
+    }
+
     public function documentPeriods()
     {
         return $this->hasMany(DocumentPeriod::class, 'publisher_id', 'id_publisher');

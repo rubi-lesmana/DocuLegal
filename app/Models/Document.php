@@ -65,13 +65,14 @@ class Document extends Model
 
     public function getReminderDateAttribute(): ?Carbon
     {
-        $expiry = $this->currentPeriod?->expiry_date;
+        $reminder = $this->reminders;
+        $period   = $this->currentPeriod;
 
-        if (! $expiry || ! $this->reminder) {
+        if (! $reminder || ! $reminder->is_active || ! $period || $period->is_lifetime) {
             return null;
         }
 
-        return $expiry->copy()->subDays($this->reminder->reminder_start_days);
+        return $period->expiry_date->copy()->subDays($reminder->reminder_start_days);
     }
 
     public function getReminderStatusAttribute(): string

@@ -90,7 +90,9 @@ class DocumentController extends Controller
 
         $departements       = Departement::pluck('name', 'id_departement');
         $publishers         = Publisher::where('is_active', true)->orderBy('name')->get();
-        $selectedPublisher  = Publisher::find(old('publisher_id', $period?->publisher_id));
+        $selectedPublisher = old('publisher_id')
+                                ? Publisher::find(old('publisher_id'))
+                                : $document->currentPeriod?->publisher;
         $attachments = $period?->attachments ?? collect();
 
         return view('document.update', compact(

@@ -134,7 +134,7 @@
                                                 data-bs-toggle="modal" data-bs-target="#publisher"
                                                 style="cursor: pointer;" readonly>
                                             <input type="hidden" id="publisher_id" name="publisher_id"
-                                                value="{{ $selectedPublisher?->id_publisher }}">
+                                                value="{{ old('publisher_id', $selectedPublisher?->id_publisher) }}">
                                             <span class="input-group-text" data-bs-toggle="modal"
                                                 data-bs-target="#publisher" style="cursor: pointer;">
                                                 <i class="icon-magnifier ms-1"></i>
