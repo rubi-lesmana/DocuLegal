@@ -25,6 +25,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'email',
         'password',
         'departement_id',
+        'role'
     ];
 
     public function isAdmin(): bool

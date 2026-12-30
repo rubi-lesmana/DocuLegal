@@ -46,6 +46,15 @@
                                     </select>
                                 </div>
 
+                                <div class="form-group">
+                                    <label for="role">Role</label>
+                                    <select class="form-control form-control-sm" name="role" id="role">
+                                        <option value="">-- Select Role --</option>
+                                        <option value="admin" @selected(old('role', $user->role) === 'admin')>Admin</option>
+                                        <option value="user" @selected(old('role', $user->role) === 'user')>User</option>
+                                    </select>
+                                </div>
+
                                 <button type="submit" class="btn btn-gradient-primary me-2">Submit</button>
                                 <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
                             </div>

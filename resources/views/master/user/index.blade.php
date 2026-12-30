@@ -19,6 +19,7 @@
                                 <th>Name</th>
                                 <th>Email</th>
                                 <th>Department</th>
+                                <th>Role</th>
                                 <th>Actions</th>
                             </tr>
                         </thead>
@@ -29,6 +30,7 @@
                                     <td>{{ $user->name }}</td>
                                     <td>{{ $user->email }}</td>
                                     <td>{{ $user->departement->name ?? 'N/A' }}</td>
+                                    <td>{{ $user->role }}</td>
                                     <td>
                                         <span class="d-none">Edit</span>
 
